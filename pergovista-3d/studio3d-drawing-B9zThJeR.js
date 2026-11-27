@@ -239,8 +239,8 @@ function i(i, a, o, s, c={}) {
     b(F, R, 244, `h`, t(u)),
     _(j - 6, 234, R + 6, 234, `#111`, .5),
     v(10, 252, 400, 36, `#fff`, `#111`, .5),
-    c.logo ? g.push(`<image href="${c.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : y(14, 266, `WLAT SHADE`, 7, `start`, `#0f2742`, `font-weight="700"`),
-    y(14, 280, `WLAT SHADE · 3D Studio by sh_adlll`, 2.4, `start`, `#555`),
+    c.logo ? g.push(`<image href="${c.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : y(14, 266, `PergoVista`, 7, `start`, `#0f2742`, `font-weight="700"`),
+    y(14, 280, `3D Studio by sh_adlll`, 2.4, `start`, `#555`),
     y(14, 285, typeof location < `u` && /^https?:$/.test(location.protocol) ? location.host : ``, 2.4, `start`, `#555`),
     _(66, 252, 66, 288, `#111`, .4);
     let z = (e, t, n, r, i=60) => {
@@ -400,8 +400,8 @@ function iAw(st, meta, lb, api, opt={}) {
     dm(fx, fx + W * h, 244, `h`, t(W)),
     ln(x0 - 6, yb, fx + W * h + 6, yb, `#111`, .5),
     rc(10, 252, 400, 36, `#fff`, `#111`, .5),
-    opt.logo ? g.push(`<image href="${opt.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : tx(14, 266, `WLAT SHADE`, 7, `start`, `#0f2742`, `font-weight="700"`),
-    tx(14, 280, `WLAT SHADE · 3D Studio by sh_adlll`, 2.4, `start`, `#555`),
+    opt.logo ? g.push(`<image href="${opt.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : tx(14, 266, `PergoVista`, 7, `start`, `#0f2742`, `font-weight="700"`),
+    tx(14, 280, `3D Studio by sh_adlll`, 2.4, `start`, `#555`),
     tx(14, 285, typeof location < `u` && /^https?:$/.test(location.protocol) ? location.host : ``, 2.4, `start`, `#555`),
     ln(66, 252, 66, 288, `#111`, .4);
     let cell = (x, y, a, b) => {

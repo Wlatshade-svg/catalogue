@@ -3,27 +3,27 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>ستۆدیۆی 3D وڵات شەید | WLAT SHADE 3D Studio</title>
-        <meta name="description" content="Design your pergola, rolling roof or winter garden live in 3D with WLAT SHADE: choose dimensions, colour and side closures, download the image and request a quote.">
+        <title>PergoVista 3D Studio</title>
+        <meta name="description" content="Design your pergola, rolling roof or winter garden live in 3D with PergoVista: choose dimensions, colour and side closures, download the image and request a quote.">
         <meta property="og:type" content="website">
-        <meta property="og:site_name" content="WLAT SHADE">
-        <meta property="og:title" content="ستۆدیۆی 3D وڵات شەید | WLAT SHADE 3D Studio">
-        <meta property="og:description" content="Design your pergola, rolling roof or winter garden live in 3D with WLAT SHADE: choose dimensions, colour and side closures, download the image and request a quote.">
+        <meta property="og:site_name" content="PergoVista">
+        <meta property="og:title" content="PergoVista 3D Studio">
+        <meta property="og:description" content="Design your pergola, rolling roof or winter garden live in 3D with PergoVista: choose dimensions, colour and side closures, download the image and request a quote.">
         <meta name="twitter:card" content="summary">
         <link rel="icon" type="image/png" href="./favicon.png">
         <link rel="apple-touch-icon" href="./favicon.png">
         <meta name="robots" content="noindex, nofollow">
         <meta name="theme-color" content="#33000c">
         <script>
-            // Language: ?lang= in the URL, then the saved choice, then Kurdish (Sorani) by default.
+            // Language: ?lang= in the URL, then the saved choice, then Serbian by default.
             (function () {
                 var l = null;
-                try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('shad3d_lang'); } catch (e) {}
-                if (['ku', 'en', 'tr', 'ar'].indexOf(l) < 0) l = 'ku';
+                try { l = new URLSearchParams(location.search).get('lang') || localStorage.getItem('pergovista_lang'); } catch (e) {}
+                if (['sr', 'en', 'tr', 'ar'].indexOf(l) < 0) l = 'sr';
                 window.__lang = l;
                 var h = document.documentElement;
-                h.lang = { ku: 'ckb', en: 'en', tr: 'tr', ar: 'ar' }[l];
-                h.dir = (l === 'ku' || l === 'ar') ? 'rtl' : 'ltr';
+                h.lang = { sr: 'sr-Latn', en: 'en', tr: 'tr', ar: 'ar' }[l];
+                h.dir = l === 'ar' ? 'rtl' : 'ltr';
             })();
         </script>
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -62,12 +62,12 @@
         <header class="site-header">
             <div class="container-site">
                 <div class="site-header__bar">
-                    <a href="./" class="brand flex items-center shrink-0" aria-label="WLAT SHADE">
-                        <img src="./logo-white.png" alt="WLAT SHADE" class="h-10 md:h-11 w-auto shrink-0" decoding="async">
+                    <a href="./" class="brand flex items-center shrink-0" aria-label="PergoVista">
+                        <img src="./logo-white.png" alt="PergoVista" style="height:clamp(44px,7vw,60px)" class="w-auto shrink-0" decoding="async">
                     </a>
                     <div class="flex items-center gap-4">
                         <div class="lang-switch" role="group" aria-label="Language">
-                            <a role="button" tabindex="0" data-lang="ku" lang="ckb">کوردی</a>
+                            <a role="button" tabindex="0" data-lang="sr" lang="sr-Latn">Srpski</a>
                             <a role="button" tabindex="0" data-lang="en" lang="en">EN</a>
                             <a role="button" tabindex="0" data-lang="tr" lang="tr">TR</a>
                             <a role="button" tabindex="0" data-lang="ar" lang="ar">AR</a>
@@ -93,7 +93,7 @@
                                 <span class="studio__live">
                                     <i></i>Real-time
                                 </span>
-                                <h1>WLAT SHADE 3D Studio</h1>
+                                <h1>PergoVista 3D Studio</h1>
                                 <p>Live configurator · RENNU® · Giyotinyum® · Zip</p>
                             </div>
                             <div class="studio__views" role="group" aria-label="Kamera">
@@ -923,14 +923,14 @@
                                         <label class="studio__select">
                                             <span>Location</span>
                                             <select name="city">
-                                                <option value="adana">Adana</option>
-                                                <option value="istanbul">İstanbul</option>
-                                                <option value="ankara">Ankara</option>
-                                                <option value="izmir">İzmir</option>
-                                                <option value="antalya">Antalya</option>
-                                                <option value="bursa">Bursa</option>
-                                                <option value="gaziantep">Gaziantep</option>
-                                                <option value="trabzon">Trabzon</option>
+                                                <option value="beograd">Beograd</option>
+                                                <option value="novi-sad">Novi Sad</option>
+                                                <option value="nis">Niš</option>
+                                                <option value="kragujevac">Kragujevac</option>
+                                                <option value="subotica">Subotica</option>
+                                                <option value="zrenjanin">Zrenjanin</option>
+                                                <option value="cacak">Čačak</option>
+                                                <option value="novi-pazar">Novi Pazar</option>
                                             </select>
                                         </label>
                                         <p class="studio__note">
@@ -975,8 +975,8 @@
                                     </svg>
                                 </button>
                             </div>
-                            <a class="panel__credit" href="https://instagram.com/sh_adlll" target="_blank" rel="noopener noreferrer">
-                                Built &amp; developed by: <b>sh_adlll</b> | <b>WLAT SHADE</b>
+                            <a class="panel__credit" style="opacity:.55" href="https://instagram.com/sh_adlll" target="_blank" rel="noopener noreferrer">
+                                Built &amp; developed by: <b>sh_adlll</b>
                             </a>
                         </footer>
                     </form>
@@ -1033,7 +1033,7 @@
             </section>
         </main>
         <script>
-            // Send the configured design to WLAT SHADE on WhatsApp.
+            // Send the configured design on WhatsApp.
             // app-*.js keeps the summary in the link's "message" parameter; WhatsApp reads "text".
             document.addEventListener('click', function (e) {
                 var a = e.target.closest && e.target.closest('[data-studio-quote]');

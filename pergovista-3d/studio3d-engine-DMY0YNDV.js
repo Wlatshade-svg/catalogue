@@ -27161,14 +27161,14 @@ var Ff = class extends Q {
     day: `#dfeeff`
 }
   , Bf = {
-    adana: 37,
-    istanbul: 41,
-    ankara: 39.9,
-    izmir: 38.4,
-    antalya: 36.9,
-    bursa: 40.2,
-    gaziantep: 37.1,
-    trabzon: 41
+    beograd: 44.8,
+    "novi-sad": 45.25,
+    nis: 43.32,
+    kragujevac: 44.01,
+    subotica: 46.1,
+    zrenjanin: 45.38,
+    cacak: 43.89,
+    "novi-pazar": 43.14
 };
 function Vf(e) {
     let t = navigator.deviceMemory || (e ? 4 : 8)
@@ -27249,7 +27249,7 @@ var Hf = {
     sunHour: 14,
     sunMonth: 6,
     north: 0,
-    city: `adana`,
+    city: `beograd`,
     env: !0,
     rise: 0,
     wedge: !0,
@@ -28971,7 +28971,7 @@ function Wf(t) {
         _t(cn)
     }
     function xt() {
-        let e = q.degToRad(Bf[c.city] ?? 37)
+        let e = q.degToRad(Bf[c.city] ?? 44.8)
           , t = Math.round((c.sunMonth - .5) * 30.4)
           , n = q.degToRad(23.44) * Math.sin(2 * Math.PI * (284 + t) / 365)
           , r = q.degToRad(15 * (c.sunHour - 12))

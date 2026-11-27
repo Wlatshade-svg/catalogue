@@ -1698,7 +1698,7 @@ function oe(e, t) {
     e.querySelector(`[data-studio-download]`)?.addEventListener(`click`, () => {
         let e = document.createElement(`a`);
         e.href = t.snapshot(),
-        e.download = `wlatshade-3d-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.png`,
+        e.download = `pergovista-3d-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.png`,
         e.click()
     }
     );
@@ -1755,7 +1755,7 @@ function oe(e, t) {
         try {
             let e = await R();
             await z(),
-            await e.downloadPDF(F.innerHTML, `wlatshade-drawing-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.pdf`)
+            await e.downloadPDF(F.innerHTML, `pergovista-drawing-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.pdf`)
         } catch (e) {
             console.error(`[studio3d] pdf`, e),
             window.alert(a.pdf_error || `PDF üretilemedi; "Yazdır" ile PDF olarak kaydedebilirsiniz.`)
@@ -1767,7 +1767,7 @@ function oe(e, t) {
     e.querySelector(`[data-drawing-png]`)?.addEventListener(`click`, async () => {
         let e = await R();
         await z(),
-        e.downloadPNG(F.innerHTML, `wlatshade-drawing-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.png`)
+        e.downloadPNG(F.innerHTML, `pergovista-drawing-${r.system}-${Math.round(r.width * 1e3)}x${Math.round(r.depth * 1e3)}.png`)
     }
     ),
     e.querySelector(`[data-sheet-share]`)?.addEventListener(`click`, async e => {

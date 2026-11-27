@@ -1,4 +1,4 @@
-/* WLAT SHADE 3D Studio — controls for the parts the original app does not know about:
+/* PergoVista 3D Studio — controls for the parts the original app does not know about:
  * roof slope (back height), fixed wedge glazing, the awning valance, and the size limits
  * of the two awning systems. It talks to the engine through element.__studio.
  * Loads as a plain script at the end of <body>. */
