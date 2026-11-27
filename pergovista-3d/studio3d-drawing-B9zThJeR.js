@@ -66,7 +66,7 @@ function i(i, a, o, s, c={}) {
       , v = (e, t, n, r, i=`none`, a=`#111`, o=.25, s=``) => g.push(`<rect x="${e.toFixed(2)}" y="${t.toFixed(2)}" width="${Math.max(.01, n).toFixed(2)}" height="${Math.max(.01, r).toFixed(2)}" fill="${i}" stroke="${a}" stroke-width="${o}" ${s}/>`)
       , y = (e, t, r, i=3, a=`middle`, o=`#111`, s=``) => g.push(`<text x="${e.toFixed(2)}" y="${t.toFixed(2)}" font-size="${i}" text-anchor="${a}" fill="${o}" font-family="Helvetica, Arial, sans-serif" ${s}>${n(r)}</text>`)
       , b = (e, t, n, r, i) => {
-        let a = `#9e1b34`;
+        let a = `#2a2c30`;
         r === `h` ? (_(e, n, t, n, a, .2),
         _(e, n - 1.2, e, n + 1.2, a, .2),
         _(t, n - 1.2, t, n + 1.2, a, .2),
@@ -239,7 +239,7 @@ function i(i, a, o, s, c={}) {
     b(F, R, 244, `h`, t(u)),
     _(j - 6, 234, R + 6, 234, `#111`, .5),
     v(10, 252, 400, 36, `#fff`, `#111`, .5),
-    c.logo ? g.push(`<image href="${c.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : y(14, 266, `PergoVista`, 7, `start`, `#0f2742`, `font-weight="700"`),
+    c.logo ? g.push(`<image href="${c.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : y(14, 266, `PergoVista`, 7, `start`, `#111111`, `font-weight="700"`),
     y(14, 280, `3D Studio by sh_adlll`, 2.4, `start`, `#555`),
     y(14, 285, typeof location < `u` && /^https?:$/.test(location.protocol) ? location.host : ``, 2.4, `start`, `#555`),
     _(66, 252, 66, 288, `#111`, .4);
@@ -292,7 +292,7 @@ function iAw(st, meta, lb, api, opt={}) {
       , tx = (x, y, str, fs=3, an=`middle`, c=`#111`, ex=``) => g.push(`<text x="${x.toFixed(2)}" y="${y.toFixed(2)}" font-size="${fs}" text-anchor="${an}" fill="${c}" font-family="Helvetica, Arial, sans-serif" ${ex}>${n(str)}</text>`)
       , pg = (pts, f, c=`#111`, sw=.25) => g.push(`<polygon points="${pts.map(p => p[0].toFixed(2) + `,` + p[1].toFixed(2)).join(` `)}" fill="${f}" stroke="${c}" stroke-width="${sw}"/>`)
       , dm = (a, b, c, dir, str) => {
-        let k = `#9e1b34`;
+        let k = `#2a2c30`;
         dir === `h` ? (ln(a, c, b, c, k, .2),
         ln(a, c - 1.2, a, c + 1.2, k, .2),
         ln(b, c - 1.2, b, c + 1.2, k, .2),
@@ -400,7 +400,7 @@ function iAw(st, meta, lb, api, opt={}) {
     dm(fx, fx + W * h, 244, `h`, t(W)),
     ln(x0 - 6, yb, fx + W * h + 6, yb, `#111`, .5),
     rc(10, 252, 400, 36, `#fff`, `#111`, .5),
-    opt.logo ? g.push(`<image href="${opt.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : tx(14, 266, `PergoVista`, 7, `start`, `#0f2742`, `font-weight="700"`),
+    opt.logo ? g.push(`<image href="${opt.logo}" x="14" y="256" width="46" height="18" preserveAspectRatio="xMinYMid meet"/>`) : tx(14, 266, `PergoVista`, 7, `start`, `#111111`, `font-weight="700"`),
     tx(14, 280, `3D Studio by sh_adlll`, 2.4, `start`, `#555`),
     tx(14, 285, typeof location < `u` && /^https?:$/.test(location.protocol) ? location.host : ``, 2.4, `start`, `#555`),
     ln(66, 252, 66, 288, `#111`, .4);

@@ -28167,7 +28167,7 @@ function Wf(t) {
             He = null;
         c.env && n === `studio` && at(e, t, r, i);
         let E = new Yi({
-            color: 10361652,
+            color: 2763824,
             transparent: !0,
             opacity: .9
         })
@@ -28394,7 +28394,7 @@ function Wf(t) {
             He = null;
         c.env && n === `studio` && at(aw, Math.max(ap, 2.4), ah, !0);
         let dm = new Yi({
-            color: 10361652,
+            color: 2763824,
             transparent: !0,
             opacity: .9
         })
