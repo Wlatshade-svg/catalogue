@@ -1,6 +1,6 @@
 // ئەپی پەرگۆلای حەوشە: پەڕەکە هەمیشە نوێترین وەشان لە ئینتەرنێتەوە وەردەگرێت،
 // و ئەگەر ئینتەرنێت نەبوو، دوایین وەشانی پاشەکەوتکراو دەکرێتەوە.
-const CACHE = "wlat-halwasraw-v1";
+const CACHE = "wlat-halwasraw-v2";
 const ASSETS = ["./", "NRT-Reg.ttf", "NRT-Bd.ttf", "icons/icon-192.png", "icons/apple-180.png"];
 
 // سەفاری (ئایفۆن) پەڕەیەکی سپی پیشان دەدات ئەگەر service worker وەڵامێکی

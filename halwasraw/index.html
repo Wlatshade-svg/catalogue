@@ -86,7 +86,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     <img class="logo" src="logo.png" alt="ووڵات شەید" width="55" height="42">
     <div class="ttl">
     <h1>پەرگۆلای هەڵواسراو · ڕێڕەوی تەنیشت</h1>
-    <p>6.00 × 3.60 م · ناوەڕاستی 10 م · 3 پایە + دینگەی هەڵواسین · بەرزی 3.10 → 2.75 م</p>
+    <p>6.00 × 3.60 م · ناوەڕاستی 10 م · 3 پایە + دینگەی هەڵواسین · بەرزی 2.70 → 2.40 م</p>
     </div>
   </header>
 
@@ -139,7 +139,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     <div class="row">
       <button type="button" id="leds" aria-pressed="true">لیدەکان</button>
       <button type="button" id="dims" aria-pressed="true">قیاسەکان</button>
-      <button type="button" id="furn" aria-pressed="true">مێز و کورسی</button>
       <button type="button" id="shot" class="act">📷 ڕەسم</button>
       <button type="button" id="rec" class="act" aria-pressed="false"><span class="dot" aria-hidden="true"></span> <span id="rec-label">ڕیکۆرد</span></button>
     </div>
@@ -169,9 +168,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   var SPAN = 10.0;      // the stretch of wall the client marked
   var L = 6.0;          // pergola width along the walkway, centred in the 10 m
   var PROJ = 3.60;      // projection / opening from the wall
-  var HB = 3.10;        // roof height at the posts (back)
-  var SLOPE = 0.35;     // fall toward the lawn
-  var HF = HB - SLOPE;  // front height 2.75
+  var HB = 2.70;        // roof height at the posts (back)
+  var SLOPE = 0.30;     // fall toward the lawn
+  var HF = HB - SLOPE;  // front height 2.40
   var PT = 4.40;        // post height (the rods hang from near the top)
   var ZC = -0.2 - SPAN / 2, Z0 = ZC - L / 2, Z1 = ZC + L / 2;
 
@@ -473,7 +472,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   });
 
   /* ---------- table, chairs and a person for scale ---------- */
-  var furn = new THREE.Group(); scene.add(furn);
+  var furn = new THREE.Group(); furn.visible = false;   // table and chairs removed at the client's request
   var top = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 24), M.wood);
   top.position.set(-0.1, 0.74, ZC); top.castShadow = true; furn.add(top);
   box(furn, 0.07, 0.72, 0.07, M.seat, -0.1, 0.36, ZC);
@@ -514,8 +513,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   dim([XW, 0.06, Z1 + 0.4], [XW + PROJ, 0.06, Z1 + 0.4], '3.60 m', 1.2);
   dim([XW + 0.05, WALLH + 0.08, 0.2], [XW + 0.05, WALLH + 0.08, Z1], '2.00 m', 0.95);
   dim([XW + 0.05, WALLH + 0.08, Z0], [XW + 0.05, WALLH + 0.08, ZC - SPAN / 2], '2.00 m', 0.95);
-  dim([XB + 0.3, 0, Z1 + 0.15], [XB + 0.3, HB, Z1 + 0.15], '3.10 m', 1);
-  dim([XF + 0.2, 0, Z1 + 0.15], [XF + 0.2, HF, Z1 + 0.15], '2.75 m', 1);
+  dim([XB + 0.3, 0, Z1 + 0.15], [XB + 0.3, HB, Z1 + 0.15], '2.70 m', 1);
+  dim([XF + 0.2, 0, Z1 + 0.15], [XF + 0.2, HF, Z1 + 0.15], '2.40 m', 1);
   dim([XPOST - 0.25, 0, Z0], [XPOST - 0.25, PT, Z0], '4.40 m', 1, [XPOST - 0.25, PT - 0.5, Z0]);
 
   /* ---------- views ---------- */
@@ -641,7 +640,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   });
   toggle($('leds'), function (on) { ledsOn = on; applyLight(); });
   toggle($('dims'), function (on) { dims.visible = on; });
-  toggle($('furn'), function (on) { furn.visible = on; });
   function swatches(attr, fn) {
     Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) {
       b.addEventListener('click', function () {
