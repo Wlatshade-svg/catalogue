@@ -325,11 +325,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   /* ---------- the design ---------- */
   var design = new THREE.Group(); scene.add(design);
   var BEAM = 0.2, BD = 0.16;                           // beam height and depth
-  var ZF = -BD / 2;                                    // front beam centre line
+  var WALLH = 1.15, ZWALL = 0.125;                     // low front wall: top height and centre line
+  var ZF = ZWALL;                                      // front beam and posts stand on the wall
   var ZB = ZP + BD / 2;                                // back beam, fixed on the pier face
   // front beam (gutter) and two posts at the front corners
   box(design, W, BEAM, BD, M.alu, 0, HF - BEAM / 2, ZF);
-  [XL + 0.065, XR - 0.065].forEach(function (x) { box(design, 0.13, HF - BEAM, 0.13, M.alu, x, (HF - BEAM) / 2, ZF); });
+  // posts on top of the low wall, each with a base shoe and a round drain outlet at the bottom
+  var drainIn = std(0x0c0c0d, 0.9);
+  [XL + 0.065, XR - 0.065].forEach(function (x) {
+    var ph = HF - BEAM - WALLH;
+    box(design, 0.13, ph, 0.13, M.alu, x, WALLH + ph / 2, ZF);
+    box(design, 0.16, 0.2, 0.16, M.alu, x, WALLH + 0.1, ZF);                   // base shoe
+    box(design, 0.24, 0.012, 0.16, M.alu, x, WALLH + 0.006, ZF);               // fixing plate with ears
+    var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 20, 1, true), M.alu);
+    pipe.material = M.alu; pipe.rotation.x = Math.PI / 2;
+    pipe.position.set(x, WALLH + 0.06, ZF + 0.08 + 0.025); pipe.castShadow = true; design.add(pipe);
+    var hole = new THREE.Mesh(new THREE.CircleGeometry(0.04, 20), drainIn);
+    hole.position.set(x, WALLH + 0.06, ZF + 0.081); design.add(hole);
+    pipe.material = new THREE.MeshStandardMaterial({ color: 0x383e42, roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide });
+    pipe.material.color = M.alu.color;
+  });
   // back beam across the whole width on the pier face, at 2.70
   box(design, W, BEAM, BD, M.alu, 0, HB - BEAM / 2, ZB);
   // fixed strip: between the door wall and the back beam (the 20 cm the pier sticks out), 3.47 wide
@@ -603,7 +618,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
-  window.__scene = { go: go, setRoof: setRoof };
+  window.__scene = { go: go, setRoof: setRoof, cam: function (p, t) { tween = null; camera.position.fromArray(p); controls.target.fromArray(t); controls.update(); } };
 })();
 </script>
 <script>
