@@ -1,6 +1,6 @@
 // ئەپی پەرگۆلای حەوشە: پەڕەکە هەمیشە نوێترین وەشان لە ئینتەرنێتەوە وەردەگرێت،
 // و ئەگەر ئینتەرنێت نەبوو، دوایین وەشانی پاشەکەوتکراو دەکرێتەوە.
-const CACHE = "wlat-halwasraw-v1-v1";
+const CACHE = "wlat-hwsave1-v1";
 const ASSETS = ["./", "NRT-Reg.ttf", "NRT-Bd.ttf", "icons/icon-192.png", "icons/apple-180.png"];
 
 // سەفاری (ئایفۆن) پەڕەیەکی سپی پیشان دەدات ئەگەر service worker وەڵامێکی
@@ -22,7 +22,7 @@ self.addEventListener("install", (e) => {
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys()
-    .then((ks) => Promise.all(ks.filter((k) => k.startsWith("wlat-halwasraw-v1-") && k !== CACHE).map((k) => caches.delete(k))))
+    .then((ks) => Promise.all(ks.filter((k) => k.startsWith("wlat-hwsave1-") && k !== CACHE).map((k) => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {

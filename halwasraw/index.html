@@ -86,7 +86,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     <img class="logo" src="logo.png" alt="ووڵات شەید" width="55" height="42">
     <div class="ttl">
     <h1>پەرگۆلای هەڵواسراو · ڕێڕەوی تەنیشت</h1>
-    <p>6.00 × 3.60 م · ناوەڕاستی 10 م · 3 پایە + دینگەی هەڵواسین · بەرزی 2.70 → 2.40 م</p>
+    <p>6.00 × 3.60 م · ناوەڕاستی 10 م · 3 پایەی 3.90 م + دینگەی هەڵواسین · بەرزی 2.70 → 2.40 م</p>
     </div>
   </header>
 
@@ -139,6 +139,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     <div class="row">
       <button type="button" id="leds" aria-pressed="true">لیدەکان</button>
       <button type="button" id="dims" aria-pressed="true">قیاسەکان</button>
+      <button type="button" id="gate" aria-pressed="true">دەرگا کراوە</button>
       <button type="button" id="shot" class="act">📷 ڕەسم</button>
       <button type="button" id="rec" class="act" aria-pressed="false"><span class="dot" aria-hidden="true"></span> <span id="rec-label">ڕیکۆرد</span></button>
     </div>
@@ -171,7 +172,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   var HB = 2.70;        // roof height at the posts (back)
   var SLOPE = 0.30;     // fall toward the lawn
   var HF = HB - SLOPE;  // front height 2.40
-  var PT = 4.40;        // post height (the rods hang from near the top)
+  var PT = 3.90;        // post height: 1.20 above the back beam, rods hang at about 22 degrees
   var ZC = -0.2 - SPAN / 2, Z0 = ZC - L / 2, Z1 = ZC + L / 2;
 
   /* ---------- renderer ---------- */
@@ -336,7 +337,27 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   blk(bld, XLAWN + 0.2, XLAWN + 0.75, 0, 1.6, 0.25, 0.75, M.wallG);
   blk(bld, XLAWN + 0.75, XLAWN + 7, 0, 1.2, 0.3, 0.6, M.wallG);
   blk(bld, XW - 4, XW - 0.5, 0, 1.6, 0.3, 0.6, M.wallG);
-  blk(bld, XW + 0.02, XW + 0.1, 0.05, 1.5, 0.3, 0.6, M.fence);              // the slid-open gate, parked at the left pier
+  // the black sliding gate, two leaves with horizontal slats, running on a floor rail on the street side
+  var GZ = 0.82, GX0 = XW, GX1 = XLAWN + 0.2, GW = (GX1 - GX0) / 2, GH = 1.55;
+  blk(bld, GX0 - 2.6, GX1 + 2.6, 0, 0.012, GZ - 0.03, GZ + 0.03, std(0x9a9c9e, 0.35, 0.7), true);   // floor rail
+  var gateMat = std(0x141516, 0.45, 0.3);
+  function gateLeaf() {
+    var g = new THREE.Group();
+    blk(g, 0, 0.06, 0.06, GH, -0.03, 0.03, gateMat); blk(g, GW - 0.06, GW, 0.06, GH, -0.03, 0.03, gateMat);
+    blk(g, 0, GW, GH - 0.06, GH, -0.03, 0.03, gateMat); blk(g, 0, GW, 0.06, 0.12, -0.03, 0.03, gateMat);
+    for (var y = 0.24; y < GH - 0.1; y += 0.14) blk(g, 0.06, GW - 0.06, y, y + 0.05, -0.02, 0.02, gateMat);
+    [0.25, GW - 0.25].forEach(function (x) {
+      var w = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.03, 16), gateMat);
+      w.rotation.x = Math.PI / 2; w.position.set(x, 0.05, 0); g.add(w);
+    });
+    g.position.z = GZ; scene.add(g); return g;
+  }
+  var gateL = gateLeaf(), gateR = gateLeaf();
+  function setGate(open) {                     // open: each leaf slides behind its pier, as in the photo
+    gateL.position.x = GX0 - open * (GW - 0.08);
+    gateR.position.x = GX0 + GW + open * (GW - 0.08);
+  }
+  setGate(1);
   // the young plane tree and the box hedge in front of the building
   var tree = new THREE.Group(); scene.add(tree);
   var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 3.2, 10), std(0xe8e4da, 0.8));
@@ -515,7 +536,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   dim([XW + 0.05, WALLH + 0.08, Z0], [XW + 0.05, WALLH + 0.08, ZC - SPAN / 2], '2.00 m', 0.95);
   dim([XB + 0.3, 0, Z1 + 0.15], [XB + 0.3, HB, Z1 + 0.15], '2.70 m', 1);
   dim([XF + 0.2, 0, Z1 + 0.15], [XF + 0.2, HF, Z1 + 0.15], '2.40 m', 1);
-  dim([XPOST - 0.25, 0, Z0], [XPOST - 0.25, PT, Z0], '4.40 m', 1, [XPOST - 0.25, PT - 0.5, Z0]);
+  dim([XPOST - 0.25, 0, Z0], [XPOST - 0.25, PT, Z0], '3.90 m', 1, [XPOST - 0.25, PT - 0.5, Z0]);
 
   /* ---------- views ---------- */
   var VIEWS = {
@@ -640,6 +661,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   });
   toggle($('leds'), function (on) { ledsOn = on; applyLight(); });
   toggle($('dims'), function (on) { dims.visible = on; });
+  var gateT = 1, gateGoal = 1;
+  toggle($('gate'), function (on) { gateGoal = on ? 1 : 0; $('gate').textContent = on ? 'دەرگا کراوە' : 'دەرگا داخراو'; });
   function swatches(attr, fn) {
     Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) {
       b.addEventListener('click', function () {
@@ -746,6 +769,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
       controls.target.lerpVectors(tween.t0, tween.t1, e);
       if (k >= 1) tween = null;
     }
+    if (gateT !== gateGoal) { gateT += Math.sign(gateGoal - gateT) * Math.min(Math.abs(gateGoal - gateT), 0.025); setGate(gateT); }
     updateWeather(now);
     controls.update();
     renderer.render(scene, camera);
