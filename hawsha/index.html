@@ -361,6 +361,20 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   var COVER = 0.2 * RW;
   for (var ri = 0; ri < RAILS; ri++) railX.push(XL + RW / 2 + ri * (W - RW) / (RAILS - 1));
   railX.forEach(function (x) { box(roof, RW, RH, LR, M.alu, x, RH / 2 - 0.028, -LR / 2); });
+  // front end caps on the rails, like the client's photos: flat top, vertical face, the lower
+  // corner curving back into the front beam. Profile drawn side-on (u forward, v up), extruded across the rail.
+  var CAP = 0.15, y0 = -0.028, y1 = RH - 0.028;
+  var capShape = new THREE.Shape();
+  capShape.moveTo(0, y0); capShape.lineTo(0, y1); capShape.lineTo(CAP, y1);
+  capShape.lineTo(CAP, y0 + (y1 - y0) * 0.5);
+  capShape.quadraticCurveTo(CAP, y0 - 0.03, CAP - 0.13, y0 - 0.03);
+  capShape.lineTo(0, y0 - 0.03); capShape.lineTo(0, y0);
+  var capGeo = new THREE.ExtrudeGeometry(capShape, { depth: RW, bevelEnabled: false, curveSegments: 12 });
+  railX.forEach(function (x) {
+    var cap = new THREE.Mesh(capGeo, M.alu);
+    cap.rotation.y = -Math.PI / 2; cap.position.set(x + RW / 2, 0, 0);
+    cap.castShadow = true; cap.receiveShadow = true; roof.add(cap);
+  });
   var SL = { w: 0.07, h: 0.05, pitch: 0.5 };
   var nSl = Math.max(3, Math.round((LR - SL.w) / SL.pitch) + 1);
   var pitch = (LR - SL.w) / (nSl - 1);
