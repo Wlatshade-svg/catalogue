@@ -37,9 +37,9 @@ if they send one (`ffmpeg -i x.mov -vf fps=1,scale=300:-1 f%02d.jpg`).
 ```bash
 F=<folder>            # short lowercase ASCII, e.g. hawsha, villa-ahmad
 mkdir -p <scratch>/$F && cp .claude/skills/pergola-3d/template/* <scratch>/$F/
-cp hawsha/NRT-*.ttf <scratch>/$F/ && mkdir -p <scratch>/$F/icons && cp hawsha/icons/*.png <scratch>/$F/icons/
+cp hawsha/NRT-*.ttf hawsha/logo.png <scratch>/$F/ && mkdir -p <scratch>/$F/icons && cp hawsha/icons/*.png <scratch>/$F/icons/
 ```
-(Outside the catalogue repo, the zip's `assets/` holds the fonts and icons.)
+(Outside the catalogue repo, the zip's `assets/` holds the fonts, `logo.png` and icons.)
 
 In `index.html` change only:
 1. **Header text** (`<h1>` and the `<p>` line of measurements) and `<title>`.
@@ -77,8 +77,13 @@ Rename in `manifest.webmanifest` (id `/<folder>/`, name, short_name) and in
 - Plants (cypress) on the ground, not on walls.
 - Aluminium colours: anthracite RAL 7016 (default), black, bronze like the
   windows (#6b6358), white.
+- **Look**: always the dark bordeaux interface with the white Wlat Shade logo
+  (`logo.png`) in the header, gradient sky dome, never the old light theme.
+- **Time and weather** buttons (کات و کەشوهەوا): ڕۆژ, هاوین, ئێوارە, شەو (stars),
+  باران (falling rain, wet glossy ground), بەفر (falling snow, snow on the ground
+  and wall tops); rain and snow stop on the roof while it is closed.
 - Controls stay as in the template: open/close, fabric + aluminium colours,
-  LEDs, night, dimensions, furniture, 📷 photo, ● video record; views
+  LEDs, dimensions, furniture, 📷 photo, ● video record; views
   گۆشە / پێشەوە / سەرەوە / ناوەوە.
 - Dimensions in red-orange labels: full width, width without pier, depth,
   pier depth, back height, front height.

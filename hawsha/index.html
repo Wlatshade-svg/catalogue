@@ -5,7 +5,7 @@
 <style>[hidden]{display:none!important} body{margin:0;font-size:14px} :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box}</style>
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>پەرگۆلای حەوشە 3D</title>
-<meta name="theme-color" content="#070209">
+<meta name="theme-color" content="#3a0a1b">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -14,29 +14,24 @@
 <meta name="apple-mobile-web-app-title" content="پەرگۆلای حەوشە">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-/* Layout: one-screen viewer. Title strip on top, the 3D scene fills the middle, a compact control sheet at the bottom. */
+/* Layout: one-screen viewer. Logo + title strip on top, the 3D scene fills the middle, a compact control sheet at the bottom.
+   Theme: always dark bordeaux, from the Wlat Shade logo red (#990d37). */
 @font-face { font-family: "NRT"; src: url("./NRT-Reg.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "NRT"; src: url("./NRT-Bd.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root {
-  --bg: #ece8e3;
-  --panel: #fbfaf8;
-  --line: #d9d2c9;
-  --fg: #2a211c;
-  --muted: #6f625a;
-  --accent: #d9480f;
+  --bg: #12060b;
+  --panel: #1f0a12;
+  --panel-2: #2a0e19;
+  --line: #4a1b2c;
+  --fg: #f8eef1;
+  --muted: #c9a6b1;
+  --accent: #b0143f;
+  --accent-2: #e0507a;
   --accent-fg: #ffffff;
-  --chip: #efeae4;
+  --chip: #301120;
+  --glass: rgba(26, 8, 15, .72);
   --font: "NRT", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #171412; --panel: #221d1a; --line: #3a322d; --fg: #f1ebe5; --muted: #a99c92;
-    --accent: #ff7a3d; --accent-fg: #1b120c; --chip: #2e2723; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #171412; --panel: #221d1a; --line: #3a322d; --fg: #f1ebe5; --muted: #a99c92;
-  --accent: #ff7a3d; --accent-fg: #1b120c; --chip: #2e2723; color-scheme: dark;
+  color-scheme: dark;
 }
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; overflow: hidden; }
@@ -44,43 +39,55 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font); font-s
 .bar, .sheet {
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  background: var(--panel);
 }
-.bar { padding-block: 10px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
-.bar h1 { margin: 0; font-size: 17px; font-weight: 700; }
-.bar p { margin: 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
-.stage { position: relative; min-height: 0; background: #cdd5db; }
+.bar { padding-block: 10px; display: flex; gap: 12px; align-items: center;
+  background: linear-gradient(100deg, #3a0a1b 0%, #6a0f2d 55%, #3a0a1b 100%);
+  border-bottom: 1px solid rgba(255,255,255,.08); box-shadow: 0 2px 14px rgba(0,0,0,.45); position: relative; z-index: 2; }
+.bar .logo { height: 42px; width: auto; flex: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.bar .ttl { min-width: 0; padding-inline-start: 12px; border-inline-start: 1px solid rgba(255,255,255,.22); }
+.bar h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+.bar p { margin: 2px 0 0; color: #f0cbd6; font-size: 12px; font-variant-numeric: tabular-nums; }
+.stage { position: relative; min-height: 0; background: #1a0b11; }
 .stage canvas { display: block; width: 100%; height: 100%; touch-action: none; }
 .views { position: absolute; top: 10px; inset-inline-start: max(12px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 6px; }
-.hint { position: absolute; bottom: 8px; inset-inline-end: 12px; font-size: 11.5px; color: #2a211c; background: rgba(255,255,255,.72); padding: 3px 8px; border-radius: 6px; pointer-events: none; }
-.err { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #2a211c; }
-button { font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-button[aria-pressed="true"] { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
-.views button { background: var(--panel); padding: 6px 10px; font-size: 12.5px; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
-.sheet { padding-block: 10px; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 22px; align-items: center; }
-.ctl { display: grid; gap: 4px; min-width: 0; }
+.hint { position: absolute; bottom: 8px; inset-inline-end: 12px; font-size: 11.5px; color: var(--fg); background: var(--glass); padding: 3px 9px; border-radius: 999px; pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.err { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--fg); }
+button { font: inherit; color: var(--fg); background: var(--chip); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+button:active { transform: scale(.97); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+button[aria-pressed="true"] { background: linear-gradient(180deg, #c81a4a, #8f0f33); color: var(--accent-fg); border-color: #d23a63; box-shadow: 0 2px 10px rgba(176,20,63,.35); }
+.views button { background: var(--glass); padding: 6px 11px; font-size: 12.5px; border-color: rgba(255,255,255,.14); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.sheet { padding-block: 12px; background: linear-gradient(180deg, var(--panel-2), var(--panel)); border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 22px; align-items: start; max-height: 46vh; overflow-y: auto; }
+.ctl { display: grid; gap: 6px; min-width: 0; }
+.ctl.wide { grid-column: 1 / -1; }
 .ctl label, .ctl .lab { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--muted); }
 .ctl output { color: var(--fg); font-variant-numeric: tabular-nums; }
-input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direction: ltr; }
+input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; direction: ltr; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.sw { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
-.sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--panel) inset; }
-.seg button { padding: 4px 10px; font-size: 12.5px; }
+.sw { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+.sw[aria-pressed="true"] { background-image: none !important; border-color: var(--accent-2); box-shadow: 0 0 0 3px var(--panel) inset, 0 0 0 1px var(--accent-2); }
+.wx { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.wx button { display: grid; justify-items: center; gap: 2px; padding: 7px 4px; font-size: 12px; }
+.wx button b { font-size: 18px; line-height: 1; font-weight: 400; }
+@media (max-width: 420px) { .wx { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .act { font-weight: 700; }
-.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #e03131; vertical-align: middle; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ff4d6d; vertical-align: middle; }
 #rec[aria-pressed="true"] { background: #e03131; border-color: #e03131; color: #fff; }
 #rec[aria-pressed="true"] .dot { background: #fff; animation: blink 1s steps(2) infinite; }
 @keyframes blink { 50% { opacity: .2; } }
-@media (prefers-reduced-motion: reduce) { #rec[aria-pressed="true"] .dot { animation: none; } }
-.toast { position: absolute; top: 10px; inset-inline-end: 12px; background: rgba(20,16,14,.86); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 12.5px; max-width: calc(100% - 140px); }
+@media (prefers-reduced-motion: reduce) { #rec[aria-pressed="true"] .dot { animation: none; } button { transition: none; } }
+.toast { position: absolute; top: 10px; inset-inline-end: 12px; background: rgba(20,6,12,.9); color: #fff; padding: 6px 12px; border-radius: 10px; font-size: 12.5px; max-width: calc(100% - 140px); border: 1px solid var(--line); }
 .recbadge { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #e03131; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-variant-numeric: tabular-nums; direction: ltr; }
 </style>
 
 <div class="app">
   <header class="bar">
+    <img class="logo" src="logo.png" alt="ووڵات شەید" width="55" height="42">
+    <div class="ttl">
     <h1>پەرگۆلای حەوشە · پشتی خانوو</h1>
     <p>4.25 × 3.30 م · کارەبایی + بەشی سابت 0.20 م · بەرزی پشتەوە 2.70 م · پێشەوە 2.37 م</p>
+    </div>
   </header>
 
   <div class="stage" id="stage">
@@ -96,6 +103,17 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   </div>
 
   <section class="sheet" aria-label="کۆنترۆڵەکان">
+    <div class="ctl wide">
+      <span class="lab">کات و کەشوهەوا</span>
+      <div class="wx" role="group" aria-label="کات و کەشوهەوا">
+        <button type="button" data-wx="day" aria-pressed="true"><b>☀️</b>ڕۆژ</button>
+        <button type="button" data-wx="summer" aria-pressed="false"><b>🔆</b>هاوین</button>
+        <button type="button" data-wx="sunset" aria-pressed="false"><b>🌇</b>ئێوارە</button>
+        <button type="button" data-wx="night" aria-pressed="false"><b>🌙</b>شەو</button>
+        <button type="button" data-wx="rain" aria-pressed="false"><b>🌧️</b>باران</button>
+        <button type="button" data-wx="snow" aria-pressed="false"><b>❄️</b>بەفر</button>
+      </div>
+    </div>
     <div class="ctl">
       <label for="roof">سەقفی کارەبایی <output id="roof-out">داخراو</output></label>
       <input type="range" id="roof" min="0" max="100" value="0">
@@ -120,7 +138,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     </div>
     <div class="row">
       <button type="button" id="leds" aria-pressed="true">لیدەکان</button>
-      <button type="button" id="night" aria-pressed="false">شەو</button>
       <button type="button" id="dims" aria-pressed="true">قیاسەکان</button>
       <button type="button" id="furn" aria-pressed="true">مێز و کورسی</button>
       <button type="button" id="shot" class="act">📷 ڕەسم</button>
@@ -166,8 +183,15 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   stage.insertBefore(renderer.domElement, stage.firstChild);
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x9fc3e6);
-  scene.fog = new THREE.Fog(0x9fc3e6, 40, 120);
+  scene.fog = new THREE.Fog(0xcfe3f2, 30, 110);
+  // gradient sky dome (colours set per weather in applyLight)
+  var skyU = { top: { value: new THREE.Color(0x3f7fc8) }, bot: { value: new THREE.Color(0xcfe3f2) } };
+  var sky = new THREE.Mesh(new THREE.SphereGeometry(120, 32, 16), new THREE.ShaderMaterial({
+    uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+    vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; varying vec3 vp; void main(){ float h = clamp(vp.y * 1.5 + 0.06, 0.0, 1.0); gl_FragColor = vec4(mix(bot, top, pow(h, 0.75)), 1.0); }'
+  }));
+  sky.renderOrder = -1; scene.add(sky);
 
   var camera = new THREE.PerspectiveCamera(45, 1, 0.05, 300);
   var controls = new THREE.OrbitControls(camera, renderer.domElement);
@@ -252,8 +276,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     for (var y = 0; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
       for (var x = (y / 32) % 2 ? 0 : 32; x < w; x += 64) { g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke(); } }
   });
-  paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping; paveTex.repeat.set(30, 30);
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), std(0xffffff, 0.95, 0, { map: paveTex }));
+  paveTex.wrapS = paveTex.wrapT = THREE.RepeatWrapping; paveTex.repeat.set(100, 100);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), std(0xffffff, 0.95, 0, { map: paveTex }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.15; ground.receiveShadow = true;
   scene.add(ground);
 
@@ -495,7 +519,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   /* ---------- controls ---------- */
   function $(id) { return document.getElementById(id); }
   function word(v) { return v <= 2 ? 'داخراو' : v >= 98 ? 'کراوە' : v + '%'; }
-  $('roof').addEventListener('input', function () { setRoof(this.value / 100); $('roof-out').textContent = word(+this.value); });
+  $('roof').addEventListener('input', function () { roofOpen = this.value / 100; setRoof(roofOpen); $('roof-out').textContent = word(+this.value); });
   function toggle(btn, fn) {
     btn.addEventListener('click', function () {
       var on = btn.getAttribute('aria-pressed') !== 'true';
@@ -503,19 +527,103 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     });
   }
   var hemi = scene.children.filter(function (o) { return o.isHemisphereLight; })[0];
-  var DAY = { bg: 0x9fc3e6, hemi: 0.85, sun: 1.0, exp: 1.05 }, NIGHT = { bg: 0x1b2333, hemi: 0.1, sun: 0.04, exp: 1.2 };
-  var ledsOn = true, night = false;
-  function applyLight() {
-    var L0 = night ? NIGHT : DAY;
-    scene.background.setHex(L0.bg); scene.fog.color.setHex(L0.bg);
-    hemi.intensity = L0.hemi; sun.intensity = L0.sun; renderer.toneMappingExposure = L0.exp;
-    M.led.emissiveIntensity = ledsOn ? (night ? 3 : 1.8) : 0;
-    M.led.color.setHex(ledsOn ? 0xfff1d6 : 0x8d8a84);
-    ledLights.forEach(function (p) { p.intensity = ledsOn ? (night ? 1.4 : 0.25) : 0; });
-    stage.style.background = '#' + L0.bg.toString(16).padStart(6, '0');
+  /* ---------- time of day and weather ---------- */
+  var WX = {
+    day:    { top: 0x3f7fc8, bot: 0xcfe3f2, sun: 1.0,  sunC: 0xfff4e2, sp: [-9, 14, 10], hemi: 0.85, hs: 0xffffff, hg: 0x8a8478, exp: 1.05, fog: [30, 110], led: [1.8, 0.25] },
+    summer: { top: 0x1658b8, bot: 0x9fd0f7, sun: 1.6,  sunC: 0xfff0c8, sp: [-4, 20, 6],  hemi: 0.75, hs: 0xfff8e8, hg: 0x9a8a78, exp: 1.12, fog: [40, 130], led: [1.6, 0.2] },
+    sunset: { top: 0x3a2a6e, bot: 0xf4a26a, sun: 1.05, sunC: 0xffa860, sp: [-14, 3.5, 5], hemi: 0.42, hs: 0xffc49a, hg: 0x5a3a44, exp: 1.12, fog: [25, 100], led: [2.4, 0.7] },
+    night:  { top: 0x03050d, bot: 0x161d30, sun: 0.05, sunC: 0x8fa8ff, sp: [6, 14, -4],   hemi: 0.1,  hs: 0x9db0ff, hg: 0x1a1a22, exp: 1.2,  fog: [25, 100], led: [3, 1.0], stars: true },
+    rain:   { top: 0x4f5a66, bot: 0x98a2ad, sun: 0.22, sunC: 0xdde6f0, sp: [-6, 16, 6],  hemi: 0.75, hs: 0xd0d8e2, hg: 0x55585c, exp: 1.0,  fog: [10, 55],  led: [2.2, 0.6], rain: true, wet: true },
+    snow:   { top: 0x5f6d7e, bot: 0xc3ccd6, sun: 0.4,  sunC: 0xeaf1ff, sp: [-6, 16, 8],  hemi: 0.7,  hs: 0xf2f6ff, hg: 0xb8c2cc, exp: 0.95, fog: [14, 70],  led: [2.2, 0.6], snow: true }
+  };
+  var wx = 'day', ledsOn = true;
+
+  // stars for the night sky
+  var starPos = new Float32Array(900 * 3);
+  for (var si = 0; si < 900; si++) {
+    var th = Math.random() * Math.PI * 2, ph = Math.acos(Math.random() * 0.92 + 0.06);
+    starPos[si * 3] = 110 * Math.sin(ph) * Math.cos(th); starPos[si * 3 + 1] = 110 * Math.cos(ph); starPos[si * 3 + 2] = 110 * Math.sin(ph) * Math.sin(th);
   }
+  var starGeo = new THREE.BufferGeometry(); starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+  var stars = new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85 }));
+  stars.visible = false; scene.add(stars);
+
+  // rain (short streaks) and snow (soft flakes); they stop on the roof while it is closed
+  var AR = { x0: -10, x1: 10, z0: -9, z1: 8, top: 9 };
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  var NR = 2200, rainPos = new Float32Array(NR * 6);
+  for (var r = 0; r < NR; r++) { var rx = rnd(AR.x0, AR.x1), ry = rnd(-0.2, AR.top), rz = rnd(AR.z0, AR.z1);
+    rainPos.set([rx, ry, rz, rx + 0.02, ry + 0.32, rz + 0.02], r * 6); }
+  var rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+  var rain = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0xc9d6e4, transparent: true, opacity: 0.5, depthWrite: false }));
+  rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+  var flake = canvasTex(64, 64, function (g, w, h) {
+    var gr = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  });
+  var NS = 1600, snowPos = new Float32Array(NS * 3), snowPh = new Float32Array(NS);
+  for (var n = 0; n < NS; n++) { snowPos.set([rnd(AR.x0, AR.x1), rnd(-0.2, AR.top), rnd(AR.z0, AR.z1)], n * 3); snowPh[n] = Math.random() * 6.28; }
+  var snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+  var snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ size: 0.1, map: flake, transparent: true, depthWrite: false, color: 0xffffff }));
+  snow.frustumCulled = false; snow.visible = false; scene.add(snow);
+  // snow lying on the ground outside the yard and on the wall tops
+  var snowLay = new THREE.Group(); snowLay.visible = false; scene.add(snowLay);
+  var snowMat = std(0xf4f7fb, 0.9);
+  var sg = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), std(0xf1f4f8, 0.95, 0, { transparent: true, opacity: 0.93 }));
+  sg.rotation.x = -Math.PI / 2; sg.position.y = -0.14; sg.receiveShadow = true; snowLay.add(sg);
+  blk(snowLay, XL - 0.22, XL, 1.15, 1.19, ZP, 0.25, snowMat);
+  blk(snowLay, XL - 0.22, -0.7, 1.15, 1.19, 0.0, 0.25, snowMat);
+  blk(snowLay, XR - 0.3, XR + 0.3, 1.15, 1.19, -0.5, 0.25, snowMat);
+  var roofOpen = 0;
+  function covered(x, y, z) { return roofOpen < 0.6 && x > XL - 0.05 && x < XR + 0.05 && z > ZW && z < ZF + 0.12 && y < HB + 0.15; }
+  var lastT = 0;
+  function updateWeather(now) {
+    var dt = Math.min(0.05, (now - (lastT || now)) / 1000); lastT = now;
+    if (rain.visible) {
+      var p = rainGeo.attributes.position.array;
+      for (var i = 0; i < NR; i++) {
+        var k = i * 6, y = p[k + 1] - 11 * dt;
+        if (y < -0.15 || covered(p[k], y, p[k + 2])) { var x = rnd(AR.x0, AR.x1), z = rnd(AR.z0, AR.z1); y = AR.top + Math.random();
+          p[k] = x; p[k + 2] = z; p[k + 3] = x + 0.02; p[k + 5] = z + 0.02; }
+        p[k + 1] = y; p[k + 4] = y + 0.32;
+      }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+    if (snow.visible) {
+      var q = snowGeo.attributes.position.array, t = now / 1000;
+      for (var j = 0; j < NS; j++) {
+        var m = j * 3, yy = q[m + 1] - 0.75 * dt;
+        q[m] += Math.sin(t * 0.8 + snowPh[j]) * 0.25 * dt; q[m + 2] += Math.cos(t * 0.6 + snowPh[j]) * 0.18 * dt;
+        if (yy < -0.13 || covered(q[m], yy, q[m + 2])) { q[m] = rnd(AR.x0, AR.x1); q[m + 2] = rnd(AR.z0, AR.z1); yy = AR.top + Math.random(); }
+        q[m + 1] = yy;
+      }
+      snowGeo.attributes.position.needsUpdate = true;
+    }
+  }
+  var groundMat = ground.material, floorMat = floor.material;
+  function applyLight() {
+    var L0 = WX[wx];
+    skyU.top.value.setHex(L0.top); skyU.bot.value.setHex(L0.bot);
+    scene.fog.color.setHex(L0.bot); scene.fog.near = L0.fog[0]; scene.fog.far = L0.fog[1];
+    hemi.intensity = L0.hemi; hemi.color.setHex(L0.hs); hemi.groundColor.setHex(L0.hg);
+    sun.intensity = L0.sun; sun.color.setHex(L0.sunC); sun.position.set(L0.sp[0], L0.sp[1], L0.sp[2]);
+    renderer.toneMappingExposure = L0.exp;
+    stars.visible = !!L0.stars; rain.visible = !!L0.rain; snow.visible = !!L0.snow; snowLay.visible = !!L0.snow;
+    groundMat.roughness = L0.wet ? 0.3 : 0.95; groundMat.color.setHex(L0.wet ? 0x9a8f8c : 0xffffff);
+    floorMat.roughness = L0.wet ? 0.25 : 0.8;
+    M.led.emissiveIntensity = ledsOn ? L0.led[0] : 0;
+    M.led.color.setHex(ledsOn ? 0xfff1d6 : 0x8d8a84);
+    ledLights.forEach(function (p) { p.intensity = ledsOn ? L0.led[1] : 0; });
+    stage.style.background = '#' + L0.bot.toString(16).padStart(6, '0');
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-wx]'), function (b) {
+    b.addEventListener('click', function () {
+      wx = b.getAttribute('data-wx'); applyLight();
+      Array.prototype.forEach.call(document.querySelectorAll('[data-wx]'), function (o) { o.setAttribute('aria-pressed', String(o === b)); });
+    });
+  });
   toggle($('leds'), function (on) { ledsOn = on; applyLight(); });
-  toggle($('night'), function (on) { night = on; applyLight(); });
   toggle($('dims'), function (on) { dims.visible = on; });
   toggle($('furn'), function (on) { furn.visible = on; });
   function swatches(attr, fn) {
@@ -624,11 +732,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
       controls.target.lerpVectors(tween.t0, tween.t1, e);
       if (k >= 1) tween = null;
     }
+    updateWeather(now);
     controls.update();
     renderer.render(scene, camera);
   }
   requestAnimationFrame(frame);
-  window.__scene = { go: go, setRoof: setRoof, cam: function (p, t) { tween = null; camera.position.fromArray(p); controls.target.fromArray(t); controls.update(); } };
+  window.__scene = { go: go, setRoof: setRoof, wx: function (n) { wx = n; applyLight(); }, cam: function (p, t) { tween = null; camera.position.fromArray(p); controls.target.fromArray(t); controls.update(); } };
 })();
 </script>
 <script>
