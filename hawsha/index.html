@@ -308,7 +308,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
   blk(bld, XL - 0.22, XL, -0.15, 1.15, ZP, 0.25, M.white);
   blk(bld, XL - 0.22, -0.7, -0.15, 1.15, 0.0, 0.25, M.white);
   var cyp = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.95, 10), M.leafDark);
-  cyp.position.set(-1.05, 1.15 + 0.47, 0.12); cyp.castShadow = true; scene.add(cyp);
+  cyp.position.set(-1.0, 0.47, -0.3); cyp.castShadow = true; scene.add(cyp);
   // front and right: dark horizontal-slat fence and gate
   function fence(x0, x1, z0, z1) {
     for (var s = 0; s < 5; s++) blk(bld, x0, x1, 0.12 + s * 0.2, 0.24 + s * 0.2, z0, z1, M.fence);
@@ -345,11 +345,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     pipe.material = new THREE.MeshStandardMaterial({ color: 0x383e42, roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide });
     pipe.material.color = M.alu.color;
   });
-  // back beam across the whole width on the pier face, at 2.70
-  box(design, W, BEAM, BD, M.alu, 0, HB - BEAM / 2, ZB);
+  // back beam across the whole width on the pier face; its top is level with the top of the rails
+  var UP = 0.141;                                      // rail top above the roof line at the back (17 cm rail, 2.8 cm under the line)
+  box(design, W, BEAM, BD, M.alu, 0, HB + UP - BEAM / 2, ZB);
   // fixed strip: between the door wall and the back beam (the 20 cm the pier sticks out), 3.47 wide
-  box(design, WR, 0.12, 0.08, M.alu, (XP + XR) / 2, HB - 0.06, ZW + 0.04);   // wall ledger
-  var strip = box(design, WR, 0.05, P + 0.02, M.alu, (XP + XR) / 2, HB + 0.025, ZW + (P + 0.02) / 2);
+  box(design, WR, 0.12, 0.08, M.alu, (XP + XR) / 2, HB + UP - 0.06, ZW + 0.04);   // wall ledger
+  var strip = box(design, WR, 0.05, P + 0.02, M.alu, (XP + XR) / 2, HB + UP + 0.025, ZW + (P + 0.02) / 2);
 
   // electric fabric roof between the back and front beams: 3 rails, 2 sections
   var roof = new THREE.Group();
@@ -427,12 +428,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; direc
     box(ch, 0.07, 0.42, 0.44, M.seat, 0.185, 0.64, 0);
     ch.position.set(0.2 + c[0], 0, -1.5 + c[1]); ch.rotation.y = c[2]; furn.add(ch);
   });
-  var man = new THREE.Group();
-  var body = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 1.45, 12), M.person);
-  body.position.y = 0.725; body.castShadow = true; man.add(body);
-  var head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), std(0xc9a58a, 0.8));
-  head.position.y = 1.62; head.castShadow = true; man.add(head);
-  man.position.set(1.55, 0, -0.6); furn.add(man);
+  // no person in this design: the client asked for it to be removed
 
   /* ---------- dimensions ---------- */
   var dims = new THREE.Group(); scene.add(dims);
