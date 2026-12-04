@@ -177,7 +177,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
      x: across the side walkway, XW = face of the neighbour's low wall (left), XLAWN = lawn edge (right)
      z: 0 = the street gate, ZBLD = front face of the black building (about 10 m in)          */
   var XW = -2.0;        // face of the neighbour's low grey wall
-  var XLAWN = 2.3;      // walkway edge at the lawn (walkway about 4.3 m wide)
+  var XLAWN = XW + 3.60; // walkway edge at the lawn: the 3.60 m roof ends exactly at the grass
   var XBL = -0.7;       // left side of the black building (the narrow passage continues behind)
   var ZBLD = -10.6;     // black building front face
   var WALLH = 1.2;      // low wall height
@@ -543,12 +543,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   // front beam / gutter, hung on the three rods
   box(design, BD, BEAM, L, M.alu, XF, HF - BEAM / 2, ZC);
 
-  // electric fabric roof between the back and front beams: 4 rails, 3 sections of 2 m
+  // electric fabric roof between the back and front beams: 3 rails, 2 sections of 3 m
   var roof = new THREE.Group();
   var RUN = XF - XB, RISE = HB - HF;
   var TH = Math.atan2(RISE, RUN), LR = Math.sqrt(RUN * RUN + RISE * RISE);
   roof.position.set(XF, HF, ZC); roof.rotation.order = 'YXZ'; roof.rotation.y = Math.PI / 2; roof.rotation.x = TH; design.add(roof);
-  var RAILS = 4, RW = 0.1, RH = 0.17, railX = [];
+  var RAILS = 3, RW = 0.1, RH = 0.17, railX = [];
   var COVER = 0.2 * RW;
   for (var ri = 0; ri < RAILS; ri++) railX.push(-L / 2 + RW / 2 + ri * (L - RW) / (RAILS - 1));
   railX.forEach(function (x) { box(roof, RW, RH, LR, M.alu, x, RH / 2 - 0.028, -LR / 2); });
@@ -617,7 +617,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   }
 
   var ledLights = [];
-  [-2, 0, 2].forEach(function (dz) {
+  [-1.5, 1.5].forEach(function (dz) {
     var pl = new THREE.PointLight(0xffc27a, 0, 7, 1.6);
     pl.position.set((XB + XF) / 2, HF - 0.1, ZC + dz); scene.add(pl); ledLights.push(pl);
   });
