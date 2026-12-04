@@ -663,7 +663,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   box(design, BD, BEAM, L, M.alu, XF, HF - BEAM / 2, ZC);
   // 3 drain outlets under the front beam (gutter), pointing down, like the client's photo
   var spoutM = std(0x111112, 0.6, 0.1, { side: THREE.DoubleSide });
-  [Z0 + 0.4, ZC + 0.35, Z1 - 0.4].forEach(function (z) {
+  [Z0 + 0.05, ZC, Z1 - 0.05].forEach(function (z) {             // right under the 3 rails (rail width 10 cm)
     var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.048, 0.045, 24, 1, true), spoutM);
     sp.position.set(XF, HF - BEAM - 0.0225, z); sp.castShadow = true; design.add(sp);
     var lip = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.006, 8, 24), spoutM);
