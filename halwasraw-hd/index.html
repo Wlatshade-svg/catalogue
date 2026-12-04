@@ -664,13 +664,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   // 3 drain outlets under the front beam (gutter), pointing down, like the client's photo
   var spoutM = std(0x111112, 0.6, 0.1, { side: THREE.DoubleSide });
   [Z0 + 0.4, ZC + 0.35, Z1 - 0.4].forEach(function (z) {
-    box(design, BD - 0.02, 0.015, 0.16, spoutM, XF, HF - BEAM - 0.0075, z);                       // flange plate
-    var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.048, 0.09, 24, 1, true), spoutM);
-    sp.position.set(XF, HF - BEAM - 0.06, z); sp.castShadow = true; design.add(sp);
+    var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.048, 0.045, 24, 1, true), spoutM);
+    sp.position.set(XF, HF - BEAM - 0.0225, z); sp.castShadow = true; design.add(sp);
     var lip = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.006, 8, 24), spoutM);
-    lip.rotation.x = Math.PI / 2; lip.position.set(XF, HF - BEAM - 0.105, z); design.add(lip);
+    lip.rotation.x = Math.PI / 2; lip.position.set(XF, HF - BEAM - 0.045, z); design.add(lip);
     var hole = new THREE.Mesh(new THREE.CircleGeometry(0.046, 24), drainIn);
-    hole.rotation.x = Math.PI / 2; hole.position.set(XF, HF - BEAM - 0.03, z); design.add(hole);
+    hole.rotation.x = Math.PI / 2; hole.position.set(XF, HF - BEAM - 0.008, z); design.add(hole);
   });
 
   // electric fabric roof between the back and front beams: 3 rails, 2 sections of 3 m
