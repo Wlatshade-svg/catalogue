@@ -103,6 +103,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
       <button type="button" data-view="top">سەرەوە</button>
       <button type="button" data-view="inside">ناوەوە</button>
       <button type="button" data-view="garden">باخچە</button>
+      <button type="button" data-view="house">خانوو</button>
     </div>
     <div class="hint">بیسووڕێنە · نزیکی بکەرەوە</div>
     <div class="recbadge" id="recbadge" hidden>● REC 00:00</div>
@@ -152,6 +153,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
       <button type="button" id="leds" aria-pressed="true">لیدەکان</button>
       <button type="button" id="dims" aria-pressed="true">قیاسەکان</button>
       <button type="button" id="gate" aria-pressed="true">دەرگا کراوە</button>
+      <button type="button" id="carbtn" aria-pressed="true">ئۆتۆمبێل</button>
       <button type="button" id="shot" class="act">📷 ڕەسم</button>
       <button type="button" id="rec" class="act" aria-pressed="false"><span class="dot" aria-hidden="true"></span> <span id="rec-label">ڕیکۆرد</span></button>
     </div>
@@ -214,6 +216,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   manager.onLoad = hideLoader;
   manager.onError = function (url) { console.warn('could not load', url); };
   setTimeout(hideLoader, 30000);                       // never keep the scene hidden on a slow network
+  THREE.Cache.enabled = true;                          // the marble maps are shared by the floor and the steps
   var texLoader = new THREE.TextureLoader(manager);
   function pbrTex(file, rx, ry, color) {
     var tx = texLoader.load(file);
@@ -326,11 +329,68 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
   scene.add(ground);
   var floor = ground;
-  // lawn between the walkway and the black building
-  var lawnTex = noiseTex('#4f8a2e', ['#467d28', '#5a9636', '#3f7024'], 256);
-  lawnTex.wrapS = lawnTex.wrapT = THREE.RepeatWrapping; lawnTex.repeat.set(4, 4);
-  blk(scene, XLAWN, XLAWN + 7, 0, 0.03, ZBLD + 0.6, -0.8, std(0xffffff, 1, 0, { map: lawnTex }));
-  blk(scene, XLAWN - 0.04, XLAWN, 0, 0.05, ZBLD + 0.6, -0.8, std(0x9a9a96, 0.8));
+  // lawns on both sides of the entrance path, edged in steel, with mowing stripes and 3D grass tufts
+  var PX0 = XBL + 5.0, PX1 = XBL + 9.0;                // marble entrance path between the two lawns
+  var LZ0 = ZBLD + 0.25, LZ1 = 0.25;                   // from the building base to the front wall
+  var grassMap = pbrTex('grass_color.webp', 1, 1, true), grassN = pbrTex('grass_normal.webp', 1, 1);
+  var turfA = new THREE.MeshStandardMaterial({ color: 0xffffff, map: grassMap, normalMap: grassN, normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.95, envMapIntensity: 0.6 });
+  var turfB = turfA.clone(); turfB.color.setHex(0xcfdcc0);                      // the darker mower stripe
+  var edgeMat = std(0x3a3d40, 0.5, 0.6);
+  function uvScale(geo, su, sv) { var uv = geo.attributes.uv; for (var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * su, uv.getY(i) * sv); return geo; }
+  function lawn(x0, x1, z0, z1) {
+    var SW = 0.9;                                        // stripes 90 cm wide, running toward the building
+    for (var s = 0, x = x0; x < x1 - 0.01; s++, x += SW) {
+      var xe = Math.min(x1, x + SW);
+      var m = new THREE.Mesh(uvScale(new THREE.PlaneGeometry(xe - x, z1 - z0), xe - x, z1 - z0), s % 2 ? turfB : turfA);
+      m.rotation.x = -Math.PI / 2; m.position.set((x + xe) / 2, 0.025, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m);
+    }
+    blk(scene, x0, x1, 0, 0.02, z0, z1, std(0x3b2a1c, 1), true);                 // soil bed under the turf
+    [[x0 - 0.012, x0, z0, z1], [x1, x1 + 0.012, z0, z1], [x0, x1, z1, z1 + 0.012]].forEach(function (e) {
+      blk(scene, e[0], e[1], 0, 0.04, e[2], e[3], edgeMat, true);                  // thin steel edging
+    });
+    tufts(x0, x1, z0, z1);
+  }
+  // one tuft = 6 curved blades; thousands of them as one InstancedMesh (light on phones, no shadow casting)
+  var tuftGeo = (function () {
+    var pos = [], col = [], idx = [], base = 0;
+    for (var b = 0; b < 6; b++) {
+      var a = b / 6 * Math.PI * 2 + Math.random() * 0.6, lean = 0.25 + Math.random() * 0.35, r = 0.012 + Math.random() * 0.01;
+      var cx = Math.cos(a) * r, cz = Math.sin(a) * r, dx = Math.cos(a), dz = Math.sin(a), w = 0.0045;
+      var px = -dz * w, pz = dx * w, hgt = 0.75 + Math.random() * 0.5;
+      [[0, 1], [0.55, 0.7], [1, 0]].forEach(function (s, k) {
+        var y = s[0] * hgt, off = s[0] * s[0] * lean * hgt * 0.6, ww = s[1];
+        var x = cx + dx * off, z = cz + dz * off;
+        if (k < 2) { pos.push(x - px * ww, y, z - pz * ww, x + px * ww, y, z + pz * ww); }
+        else pos.push(x, y, z);
+        var c = [0.16 + s[0] * 0.22, 0.30 + s[0] * 0.32, 0.08 + s[0] * 0.1];
+        col.push.apply(col, k < 2 ? c.concat(c) : c);
+      });
+      idx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2, base + 2, base + 3, base + 4);
+      base += 5;
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    var nrm = new Float32Array(pos.length); for (var i = 1; i < nrm.length; i += 3) nrm[i] = 1;   // up-facing normals: lit like the turf
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3)); g.setIndex(idx);
+    return g;
+  })();
+  var tuftMat = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.9, envMapIntensity: 0.5 });
+  var grassMeshes = [];
+  function tufts(x0, x1, z0, z1) {
+    var n = Math.min(7000, Math.round((x1 - x0) * (z1 - z0) * 95));
+    var im = new THREE.InstancedMesh(tuftGeo, tuftMat, n), mt = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), ps = new THREE.Vector3(), c = new THREE.Color();
+    for (var i = 0; i < n; i++) {
+      var h = 0.05 + Math.random() * 0.045;
+      ps.set(x0 + 0.03 + Math.random() * (x1 - x0 - 0.06), 0.02, z0 + 0.03 + Math.random() * (z1 - z0 - 0.06));
+      q.setFromEuler(e.set(0, Math.random() * 6.283, 0)); sc.set(h * 1.2, h, h * 1.2);
+      im.setMatrixAt(i, mt.compose(ps, q, sc));
+      c.setRGB(0.85 + Math.random() * 0.3, 0.85 + Math.random() * 0.3, 0.8 + Math.random() * 0.2); im.setColorAt(i, c);
+    }
+    im.receiveShadow = true; im.castShadow = false; scene.add(im); grassMeshes.push(im);
+  }
+  lawn(XLAWN, PX0, LZ0, LZ1);
+  lawn(PX1, XBL + 14.6, LZ0, LZ1);
 
   /* ---------- the site, as in the photos ---------- */
   var bld = new THREE.Group(); scene.add(bld);
@@ -341,27 +401,63 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     normalMap: pbrTex('rubber_normal.webp', 14 / 2.4, HB3 / 2.4), normalScale: new THREE.Vector2(1.2, 1.2) });
   // client's black building: its front faces the gate, its left side runs along the narrow passage
   blk(bld, XBL, XBL + 14, 0, HB3, ZBLD - 14, ZBLD, M.black);
+  blk(bld, XBL - 0.05, XBL + 14.05, HB3, HB3 + 0.08, ZBLD - 14.05, ZBLD + 0.06, M.winFrame);     // parapet coping
+  M.portal = std(0x060606, 0.65, 0, { envMapIntensity: 0.5 });                                                         // smooth charcoal portal frame
+  // window: a projecting black frame (14 cm, 12 cm deep) with the glass set back and slim mullions
   function glazed(x0, x1, y0, y1, z, panes) {
-    blk(bld, x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, z - 0.02, z + 0.05, M.winFrame);
+    var F = 0.14, D = 0.12;
+    blk(bld, x0 - F, x0, y0 - F, y1 + F, z, z + D, M.winFrame);
+    blk(bld, x1, x1 + F, y0 - F, y1 + F, z, z + D, M.winFrame);
+    blk(bld, x0, x1, y1, y1 + F, z, z + D, M.winFrame);
+    blk(bld, x0 - F, x1 + F, y0 - F, y0, z, z + D + 0.04, M.winFrame);          // sill, a little deeper
+    blk(bld, x0, x1, y0, y1, z + 0.02, z + 0.03, M.glass, true);
     var pw = (x1 - x0) / panes;
-    for (var i = 0; i < panes; i++) {
-      var a = x0 + i * pw + 0.035, b = x0 + (i + 1) * pw - 0.035;
-      blk(bld, a - 0.035, a, y0, y1, z + 0.02, z + 0.07, M.winFrame, true);        // slim mullion
-      blk(bld, a, b, y0 + 0.04, y1 - 0.04, z + 0.05, z + 0.06, M.glass, true);
-    }
+    for (var i = 1; i < panes; i++) blk(bld, x0 + i * pw - 0.03, x0 + i * pw + 0.03, y0, y1, z + 0.02, z + 0.07, M.winFrame, true);
   }
-  glazed(XBL + 0.5, XBL + 3.2, 0.25, 3.0, ZBLD, 3);
-  glazed(XBL + 0.5, XBL + 3.2, 3.6, 6.3, ZBLD, 3);
-  glazed(XBL + 0.5, XBL + 3.2, 6.9, 9.4, ZBLD, 3);
-  // the tall wooden entrance further right
-  blk(bld, XBL + 7.2, XBL + 9.6, 0, 8.6, ZBLD, ZBLD + 0.04, std(0x1f1e1f, 0.6, 0.1));
-  blk(bld, XBL + 7.6, XBL + 9.2, 0, 8.2, ZBLD + 0.04, ZBLD + 0.08, M.woodStrip);
-  glazed(XBL + 10.6, XBL + 13.6, 0.25, 3.0, ZBLD, 3);
-  glazed(XBL + 10.6, XBL + 13.6, 3.6, 6.3, ZBLD, 3);
-  blk(bld, XBL + 7, XBL + 9.8, 0, 0.18, ZBLD, ZBLD + 1.1, M.white);           // marble steps
-  blk(bld, XBL + 7.2, XBL + 9.6, 0.18, 0.36, ZBLD, ZBLD + 0.6, M.white);
+  var FLOORS = [[0.15, 3.45], [4.1, 6.65], [7.3, 9.6]];
+  FLOORS.forEach(function (f) { glazed(XBL + 0.55, XBL + 3.95, f[0], f[1], ZBLD, 3); glazed(XBL + 10.05, XBL + 13.45, f[0], f[1], ZBLD, 3); });
+
+  // the entrance portal: charcoal frame around tall oak panels, a pivot door at the bottom (from the photos)
+  var XC = XBL + 7.0, PD = 0.28;
+  blk(bld, XC - 1.75, XC - 1.4, 0, 9.35, ZBLD, ZBLD + PD, M.portal);
+  blk(bld, XC + 1.4, XC + 1.75, 0, 9.35, ZBLD, ZBLD + PD, M.portal);
+  blk(bld, XC - 1.75, XC + 1.75, 9.0, 9.35, ZBLD, ZBLD + PD, M.portal);
+  M.oak = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0,
+    map: pbrTex('oak_color.webp', 1, 1, true), roughnessMap: pbrTex('oak_rough.webp', 1, 1), normalMap: pbrTex('oak_normal.webp', 1, 1),
+    normalScale: new THREE.Vector2(0.5, 0.5), envMapIntensity: 0.8 });
+  function oak(x0, x1, y0, y1, z0, z1) {                // oak panel, grain kept at real size (texture = 1.0 x 2.0 m)
+    var m = new THREE.Mesh(uvScale(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), (x1 - x0) / 1.0, (y1 - y0) / 2.0), M.oak);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; bld.add(m); return m;
+  }
+  var WX0 = XC - 1.0, WS0 = XC + 0.47, WS1 = XC + 0.58, WX1 = XC + 1.0, WT = 8.6, DOORH = 3.55, J = 0.012;
+  blk(bld, WX0 - 0.02, WX1 + 0.02, 0, WT + 0.02, ZBLD, ZBLD + 0.03, std(0x0d0d0e, 0.8), true);          // shadow gap behind the oak
+  // main leaf: door, then two panels above it
+  oak(WX0, WS0, 0.02, DOORH, ZBLD + 0.03, ZBLD + 0.09);
+  oak(WX0, WS0, DOORH + J, 6.1, ZBLD + 0.03, ZBLD + 0.09);
+  oak(WX0, WS0, 6.1 + J, WT, ZBLD + 0.03, ZBLD + 0.09);
+  // narrow strip on the right of the black slot
+  oak(WS1, WX1, 0.02, DOORH, ZBLD + 0.03, ZBLD + 0.09);
+  oak(WS1, WX1, DOORH + J, 6.1, ZBLD + 0.03, ZBLD + 0.09);
+  oak(WS1, WX1, 6.1 + J, WT, ZBLD + 0.03, ZBLD + 0.09);
+  // door details: the black slot widens on the door, an oak pull bar, smart lock and key cylinder
+  blk(bld, WS0 - 0.03, WS1, 0.05, DOORH - 0.05, ZBLD + 0.03, ZBLD + 0.05, std(0x0c0c0c, 0.7), true);
+  oak(WS0 - 0.02, WS1 + 0.01, 1.0, 1.32, ZBLD + 0.05, ZBLD + 0.12);
+  var lockM = std(0x111111, 0.3, 0.5);
+  blk(bld, WS1 + 0.1, WS1 + 0.18, 1.28, 1.44, ZBLD + 0.09, ZBLD + 0.105, lockM);
+  blk(bld, WS1 + 0.12, WS1 + 0.16, 1.36, 1.41, ZBLD + 0.105, ZBLD + 0.108, std(0xbfe3ff, 0.2, 0, { emissive: 0x335577, emissiveIntensity: 0.6 }));
+  var cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.02, 16), lockM);
+  cyl.rotation.x = Math.PI / 2; cyl.position.set(WS1 + 0.14, 1.0, ZBLD + 0.1); bld.add(cyl);
+  // marble steps, two treads, centred on the door
+  var stepMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, map: pbrTex('marble_color.webp', 1, 1, true),
+    roughnessMap: pbrTex('marble_rough.webp', 1, 1), envMapIntensity: 1.1 });
+  function marble(x0, x1, y0, y1, z0, z1) {
+    var m = new THREE.Mesh(uvScale(new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0), (x1 - x0) / 1.2, (z1 - z0) / 1.2), stepMat);
+    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); m.castShadow = m.receiveShadow = true; bld.add(m);
+  }
+  marble(XC - 2.0, XC + 2.0, 0, 0.16, ZBLD, ZBLD + 1.45);
+  marble(XC - 1.7, XC + 1.7, 0.16, 0.32, ZBLD, ZBLD + 0.75);
   // CCTV camera on the corner
-  box(bld, 0.12, 0.08, 0.22, std(0xf2f2f2, 0.5), XBL + 0.2, 3.3, ZBLD + 0.12);
+  box(bld, 0.12, 0.08, 0.22, std(0xf2f2f2, 0.5), XBL + 0.2, 3.75, ZBLD + 0.12);
 
   // neighbour side: grey low wall with taller piers, the new house behind it (scaffolding left out)
   M.wallG = std(0xffffff, 0.92, 0, { map: noiseTex('#b9bab6', ['#b0b1ad', '#c2c3bf'], 256) });
@@ -373,7 +469,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   // front: gate piers and the open sliding gate
   blk(bld, XW - 0.5, XW, 0, 1.6, 0.25, 0.75, M.wallG);
   blk(bld, XLAWN + 0.2, XLAWN + 0.75, 0, 1.6, 0.25, 0.75, M.wallG);
-  blk(bld, XLAWN + 0.75, XLAWN + 7, 0, 1.2, 0.3, 0.6, M.wallG);
+  blk(bld, XLAWN + 0.75, XBL + 15, 0, 1.2, 0.3, 0.6, M.wallG);
   blk(bld, XW - 4, XW - 0.5, 0, 1.6, 0.3, 0.6, M.wallG);
   // the black sliding gate, two leaves with horizontal slats, running on a floor rail on the street side
   var GZ = 0.82, GX0 = XW, GX1 = XLAWN + 0.2, GW = (GX1 - GX0) / 2, GH = 1.55;
@@ -396,10 +492,10 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     gateR.position.x = GX0 + GW + open * (GW - 0.08);
   }
   setGate(1);
-  // the young plane tree and the box hedge in front of the building
-  // planters for the two bonsais (black metal, like the window frames)
-  blk(bld, XBL + 10.0, XBL + 11.0, 0, 0.45, ZBLD + 0.55, ZBLD + 1.55, M.winFrame);
-  blk(bld, XBL + 10.05, XBL + 10.95, 0.40, 0.44, ZBLD + 0.6, ZBLD + 1.5, std(0x3b2a1e, 1));
+  // black planter for the pine bonsai, beside the steps
+  var PLX = XC + 2.75, PLZ = ZBLD + 1.15;
+  blk(bld, PLX - 0.5, PLX + 0.5, 0, 0.45, PLZ - 0.5, PLZ + 0.5, M.winFrame);
+  blk(bld, PLX - 0.45, PLX + 0.45, 0.40, 0.44, PLZ - 0.45, PLZ + 0.45, std(0x3b2a1e, 1));
 
   /* ---------- real plant models (Draco + WebP compressed), scaled to size and set on the ground ---------- */
   var draco = new THREE.DRACOLoader(manager); draco.setDecoderPath('./');
@@ -481,25 +577,54 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
       applyLight();
     });
   }
-  plant('birch.glb', [{ x: XLAWN + 1.0, z: ZBLD + 1.3, h: 6.4 }], { hide: /plane/i });
+  plant('birch.glb', [{ x: XLAWN + 0.65, z: ZBLD + 1.7, h: 6.4 }], { hide: /plane/i });
   var bushes = [];
-  for (var hx = XLAWN + 0.45; hx < XLAWN + 6.2; hx += 0.75) bushes.push({ x: hx, z: ZBLD + 0.45, h: 0.6, r: hx * 2.3 });
-  bushes.push({ x: XBL + 9.9, z: ZBLD + 2.0, h: 0.55, r: 1 }, { x: XBL + 6.9, z: ZBLD + 2.0, h: 0.55, r: 2 });
+  for (var hx = XLAWN + 0.4; hx < PX0 - 0.3; hx += 0.7) bushes.push({ x: hx, z: ZBLD + 0.5, h: 0.6, r: hx * 2.3 });
+  for (hx = PX1 + 0.4; hx < XBL + 14.2; hx += 0.7) bushes.push({ x: hx, z: ZBLD + 0.5, h: 0.6, r: hx * 1.7 });
   plant('forsythia.glb', bushes);
-  plant('bonsai-garden.glb', [{ x: XBL + 6.0, z: ZBLD + 1.6, h: 2.3, y: -0.69, r: 2.09 }], { level: true });   // planted in the lawn: board and pot are below the grass, only the trunk and crown show
-  plant('pine-bonsai.glb', [{ x: XBL + 10.5, z: ZBLD + 1.05, h: 1.35, y: 0.44, r: -0.6 }]);
+  plant('bonsai-garden.glb', [{ x: XC - 2.95, z: ZBLD + 1.75, h: 2.3, y: -0.76, r: 2.09 }], { level: true });   // planted in the lawn: board and pot are below the grass
+  plant('pine-bonsai.glb', [{ x: PLX, z: PLZ, h: 1.35, y: 0.44, r: -0.6 }]);
 
-  // warm accent lights: grazing the black wall at the entrance and lifting the bonsais
+  /* ---------- the client's car under the pergola (Draco compressed) ---------- */
+  var car = new THREE.Group(); scene.add(car);
+  var paint = new THREE.MeshPhysicalMaterial({ color: 0x8c9096, metalness: 0.65, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 });
+  gltfLoader.load('car.glb', function (g) {
+    var o = g.scene;
+    o.traverse(function (m) {
+      if (!m.isMesh) return;
+      m.castShadow = true; m.receiveShadow = true;
+      var n = m.material && m.material.name;
+      if (n === 'rrghost_paint' || n === 'rrghost_paint_b') m.material = paint;   // one silver body, no black bonnet
+      else if (/leather/.test(n)) { m.material.color.setHex(n === 'rrghost_leatherdark' ? 0x3a2a1e : 0x6e4e36); m.material.metalness = 0; m.material.roughness = 0.6; }   // tan leather instead of purple
+      else if (n === 'rrghost_carpet1' || /caliper/.test(n)) { m.material.color.setHex(0x1c1c1c); }
+      else if (m.material && m.material.name === 'rrghost_glass') { m.material.metalness = 0.2; m.material.roughness = 0.02; m.material.opacity = 0.7; }
+    });
+    var bb = new THREE.Box3().setFromObject(o), c = bb.getCenter(new THREE.Vector3());
+    o.position.set(-c.x, -bb.min.y, -c.z);              // nose (+z) toward the gate, reversed in under the roof
+    car.add(o); car.position.set(XW + 1.8, 0, ZC);
+    applyLight();
+  });
+  // soft contact shadow under the car, for the shade of the roof
+  var cs = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 5.9), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false,
+    map: canvasTex(128, 256, function (g, w, h) {
+      var gr = g.createRadialGradient(w / 2, h / 2, 10, w / 2, h / 2, h / 2);
+      gr.addColorStop(0, 'rgba(0,0,0,.55)'); gr.addColorStop(0.6, 'rgba(0,0,0,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }) }));
+  cs.rotation.x = -Math.PI / 2; cs.position.y = 0.004; car.add(cs);
+
+  // warm accent lights: lifting the bonsais, grazing the black wall and washing the oak entrance
   var accents = [];
   function accent(x, y, z, tx, ty, tz, ang) {
-    var sl = new THREE.SpotLight(0xffb066, 0, 9, ang, 0.6, 1.4);
+    var sl = new THREE.SpotLight(0xffb066, 0, 10, ang, 0.6, 1.4);
     sl.position.set(x, y, z); sl.target.position.set(tx, ty, tz);
     scene.add(sl, sl.target); accents.push(sl);
   }
-  accent(XBL + 6.0, 0.1, ZBLD + 3.4, XBL + 6.0, 1.5, ZBLD + 1.5, 0.5);   // bonsai up-light
-  accent(XBL + 10.5, 0.5, ZBLD + 2.4, XBL + 10.5, 1.2, ZBLD + 1.0, 0.5);   // pine bonsai
-  accent(XBL + 2.0, 0.1, ZBLD + 0.5, XBL + 2.0, 5, ZBLD, 0.35);            // wall grazer by the big windows
-  accent(XBL + 12, 0.1, ZBLD + 0.5, XBL + 12, 5, ZBLD, 0.35);
+  accent(XC - 2.95, 0.1, ZBLD + 3.6, XC - 2.95, 1.6, ZBLD + 1.7, 0.5);   // bonsai up-light
+  accent(PLX, 0.5, ZBLD + 2.6, PLX, 1.2, PLZ, 0.5);                       // pine bonsai
+  accent(XBL + 2.25, 0.1, ZBLD + 0.5, XBL + 2.25, 5, ZBLD, 0.35);         // wall grazers by the window columns
+  accent(XBL + 11.75, 0.1, ZBLD + 0.5, XBL + 11.75, 5, ZBLD, 0.35);
+  accent(XC, 8.95, ZBLD + 0.25, XC, 0, ZBLD + 0.05, 0.22);                 // down-light in the portal head onto the oak
 
   /* ---------- the design: a suspended fabric pergola on 3 tall posts with hanging rods ---------- */
   var design = new THREE.Group(); scene.add(design);
@@ -673,7 +798,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     corner: { p: [6.2, 3.4, 0.6], t: [-0.4, 2.0, -5.2] },
     front: { p: [0.4, 2.0, 3.6], t: [-0.3, 1.9, -6] },
     top: { p: [0.2, 15, -4.6], t: [0, 0, -5.2] },
-    garden: { p: [XBL + 4.2, 1.7, ZBLD + 7.2], t: [XBL + 6.6, 1.3, ZBLD + 0.8] },
+    garden: { p: [XBL + 2.6, 1.7, ZBLD + 7.4], t: [XBL + 5.4, 1.5, ZBLD + 0.8] },
+    house: { p: [XBL + 7.0, 3.4, ZBLD + 15.5], t: [XBL + 7.0, 3.3, ZBLD] },
     inside: { p: [1.2, 1.7, -2.3], t: [-0.9, 1.65, -6.6] }
   };
   var tween = null;
@@ -797,6 +923,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   toggle($('leds'), function (on) { ledsOn = on; applyLight(); });
   toggle($('dims'), function (on) { dims.visible = on; });
   var gateT = 1, gateGoal = 1;
+  toggle($('carbtn'), function (on) { car.visible = on; });
   toggle($('gate'), function (on) { gateGoal = on ? 1 : 0; $('gate').textContent = on ? 'دەرگا کراوە' : 'دەرگا داخراو'; });
   function swatches(attr, fn) {
     Array.prototype.forEach.call(document.querySelectorAll('[' + attr + ']'), function (b) {
