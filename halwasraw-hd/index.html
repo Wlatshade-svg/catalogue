@@ -649,12 +649,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     box(design, PS + 0.04, 0.05, PS + 0.04, M.alu, XPOST, PT + 0.025, z);       // top cap
     box(design, PS + 0.05, 0.22, PS + 0.05, M.alu, XPOST, 0.11, z);             // base shoe
     box(design, 0.32, 0.012, 0.32, M.alu, XPOST, 0.006, z);                     // anchor plate
-    var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.05, 20, 1, true),
-      new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.45, side: THREE.DoubleSide }));
-    pipe.material.color = M.alu.color;
-    pipe.rotation.z = Math.PI / 2; pipe.position.set(XPOST + PS / 2 + 0.05, 0.07, z); pipe.castShadow = true; design.add(pipe);
-    var hole = new THREE.Mesh(new THREE.CircleGeometry(0.04, 20), drainIn);
-    hole.rotation.y = Math.PI / 2; hole.position.set(XPOST + PS / 2 + 0.026, 0.07, z); design.add(hole);
     // hanging rod: from a bracket near the post top down to the front beam, with turnbuckle and end plates
     var ta = [XPOST + PS / 2 + 0.05, PT - 0.12, z], tb = [XF, HF - 0.02, z];
     box(design, 0.12, 0.16, 0.06, M.alu, XPOST + PS / 2 + 0.05, PT - 0.12, z);  // top bracket
@@ -667,6 +661,17 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   box(design, BD, BEAM, L, M.alu, XB, HB + UP - BEAM / 2, ZC);
   // front beam / gutter, hung on the three rods
   box(design, BD, BEAM, L, M.alu, XF, HF - BEAM / 2, ZC);
+  // 3 drain outlets under the front beam (gutter), pointing down, like the client's photo
+  var spoutM = std(0x111112, 0.6, 0.1, { side: THREE.DoubleSide });
+  [Z0 + 0.4, ZC + 0.35, Z1 - 0.4].forEach(function (z) {
+    box(design, BD - 0.02, 0.015, 0.16, spoutM, XF, HF - BEAM - 0.0075, z);                       // flange plate
+    var sp = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.048, 0.09, 24, 1, true), spoutM);
+    sp.position.set(XF, HF - BEAM - 0.06, z); sp.castShadow = true; design.add(sp);
+    var lip = new THREE.Mesh(new THREE.TorusGeometry(0.049, 0.006, 8, 24), spoutM);
+    lip.rotation.x = Math.PI / 2; lip.position.set(XF, HF - BEAM - 0.105, z); design.add(lip);
+    var hole = new THREE.Mesh(new THREE.CircleGeometry(0.046, 24), drainIn);
+    hole.rotation.x = Math.PI / 2; hole.position.set(XF, HF - BEAM - 0.03, z); design.add(hole);
+  });
 
   // electric fabric roof between the back and front beams: 3 rails, 2 sections of 3 m
   var roof = new THREE.Group();
