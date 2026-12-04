@@ -295,7 +295,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   var M = {
     alu: std(0x383e42, 0.45, 0.45),
     frame: std(0x6b6358, 0.5, 0.4),                       // window and door frames, bronze-grey like the photos
-    glass: (function () { var g = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0, roughness: 0.05, transmission: 0.9, ior: 1.5, thickness: 0.2, envMapIntensity: 1.5 }); return g; })(),
+    // reflective dark glass: no transmission pass, so it stays clean (no stripes) from far away and is light on phones
+    glass: new THREE.MeshPhysicalMaterial({ color: 0x1b242b, metalness: 0.15, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.03, reflectivity: 0.6, envMapIntensity: 1.5 }),
     winFrame: std(0x111213, 0.35, 0.8),
     curtain: std(0xf1f1ee, 0.95, 0, { transparent: true, opacity: 0.92 }),
     white: std(0xffffff, 0.92, 0, { map: noiseTex('#f2f2ef', ['#e6e6e2', '#fafaf8'], 256) }),
@@ -340,10 +341,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     normalMap: pbrTex('rubber_normal.webp', 14 / 2.4, HB3 / 2.4), normalScale: new THREE.Vector2(1.2, 1.2) });
   // client's black building: its front faces the gate, its left side runs along the narrow passage
   blk(bld, XBL, XBL + 14, 0, HB3, ZBLD - 14, ZBLD, M.black);
-  M.room = std(0x2a2724, 0.9);
   function glazed(x0, x1, y0, y1, z, panes) {
     blk(bld, x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, z - 0.02, z + 0.05, M.winFrame);
-    blk(bld, x0, x1, y0, y1, z - 0.6, z + 0.02, M.room, true);                  // dim room behind the glass
     var pw = (x1 - x0) / panes;
     for (var i = 0; i < panes; i++) {
       var a = x0 + i * pw + 0.035, b = x0 + (i + 1) * pw - 0.035;
@@ -487,7 +486,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   for (var hx = XLAWN + 0.45; hx < XLAWN + 6.2; hx += 0.75) bushes.push({ x: hx, z: ZBLD + 0.45, h: 0.6, r: hx * 2.3 });
   bushes.push({ x: XBL + 9.9, z: ZBLD + 2.0, h: 0.55, r: 1 }, { x: XBL + 6.9, z: ZBLD + 2.0, h: 0.55, r: 2 });
   plant('forsythia.glb', bushes);
-  plant('bonsai-garden.glb', [{ x: XBL + 6.0, z: ZBLD + 1.5, h: 2.3, y: 0.42, r: 2.09, plinth: true }], { level: true });
+  plant('bonsai-garden.glb', [{ x: XBL + 6.0, z: ZBLD + 1.6, h: 2.3, y: -0.69, r: 2.09 }], { level: true });   // planted in the lawn: board and pot are below the grass, only the trunk and crown show
   plant('pine-bonsai.glb', [{ x: XBL + 10.5, z: ZBLD + 1.05, h: 1.35, y: 0.44, r: -0.6 }]);
 
   // warm accent lights: grazing the black wall at the entrance and lifting the bonsais
@@ -497,7 +496,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     sl.position.set(x, y, z); sl.target.position.set(tx, ty, tz);
     scene.add(sl, sl.target); accents.push(sl);
   }
-  accent(XBL + 6.0, 0.1, ZBLD + 3.6, XBL + 6.0, 1.9, ZBLD + 1.4, 0.5);   // bonsai up-light
+  accent(XBL + 6.0, 0.1, ZBLD + 3.4, XBL + 6.0, 1.5, ZBLD + 1.5, 0.5);   // bonsai up-light
   accent(XBL + 10.5, 0.5, ZBLD + 2.4, XBL + 10.5, 1.2, ZBLD + 1.0, 0.5);   // pine bonsai
   accent(XBL + 2.0, 0.1, ZBLD + 0.5, XBL + 2.0, 5, ZBLD, 0.35);            // wall grazer by the big windows
   accent(XBL + 12, 0.1, ZBLD + 0.5, XBL + 12, 5, ZBLD, 0.35);
