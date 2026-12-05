@@ -156,6 +156,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
       <button type="button" id="carbtn" aria-pressed="true">ئۆتۆمبێل</button>
       <button type="button" id="shot" class="act">📷 ڕەسم</button>
       <button type="button" id="rec" class="act" aria-pressed="false"><span class="dot" aria-hidden="true"></span> <span id="rec-label">ڕیکۆرد</span></button>
+      <button type="button" id="exp" class="act" aria-expanded="false" aria-controls="exprow">⬇ دەرکردنی 3D</button>
+    </div>
+    <div class="row" id="exprow" hidden>
+      <button type="button" id="expglb" class="act">GLB · 3ds Max / Blender</button>
+      <button type="button" id="expobj" class="act">OBJ · تەنها شێوە</button>
     </div>
   </section>
 </div>
@@ -263,7 +268,7 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
   /* ---------- helpers ---------- */
   function std(color, rough, metal, extra) {
     var m = new THREE.MeshStandardMaterial({ color: color, roughness: rough == null ? 0.8 : rough, metalness: metal || 0 });
-    if (extra) for (var k in extra) m[k] = extra[k];
+    if (extra) for (var k in extra) { if (m[k] && m[k].isColor) m[k].set(extra[k]); else m[k] = extra[k]; }   // colours stay THREE.Color
     return m;
   }
   function box(parent, w, h, d, mat, x, y, z, noShadow) {
@@ -1016,6 +1021,87 @@ input[type="range"] { width: 100%; accent-color: var(--accent-2); margin: 0; dir
     }, 250);
     toast('تۆمارکردن دەستی پێکرد. دیمەنەکە بسووڕێنە، پاشان «وەستاندن» دابگرە.');
   });
+
+  /* ---------- 3D export (GLB with materials and textures, or plain OBJ) for rendering in 3ds Max / Blender ---------- */
+  var T = 'https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/exporters/';
+  function need(file, name) {
+    if (THREE[name]) return Promise.resolve();
+    return new Promise(function (ok, bad) {
+      var sc = document.createElement('script'); sc.src = T + file; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    });
+  }
+  // what goes into the file: the model only (no sky, lights, measurement labels, rain/snow or the small grass tufts)
+  function exportRoots() {
+    var skip = [sky, dims, stars, rain, snow, snowLay].concat(grassMeshes);
+    return scene.children.filter(function (o) {
+      return o.visible && skip.indexOf(o) < 0 && !o.isLight && !o.isSprite && !o.isPoints && !o.isInstancedMesh && (o.isMesh || o.children.length);
+    });
+  }
+  function shown(o) { for (; o; o = o.parent) if (!o.visible) return false; return true; }
+  var busy = false;
+  function doExport(kind) {
+    if (busy) return; busy = true;
+    toast('فایلی 3D ئامادە دەکرێت، چەند چرکەیەک چاوەڕێ بکە…');
+    var name = 'halwasraw-hd-' + stamp();
+    var job = kind === 'glb'
+      ? need('GLTFExporter.js', 'GLTFExporter').then(function () {
+          // opaque textures go out as JPEG (much smaller); leaves and other cut-outs keep PNG for their alpha
+          exportRoots().forEach(function (r) { r.traverse(function (o) {
+            if (!o.isMesh) return;
+            [].concat(o.material).forEach(function (m) {
+              if (!m || m.transparent || m.alphaTest > 0) return;
+              ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'].forEach(function (k) { if (m[k]) m[k].userData.mimeType = 'image/jpeg'; });
+            });
+          }); });
+          return new Promise(function (ok, bad) {
+            new THREE.GLTFExporter().parse(exportRoots(), function (buf) { ok(new Blob([buf], { type: 'model/gltf-binary' })); }, bad,
+              { binary: true, onlyVisible: true, maxTextureSize: 2048 });
+          });
+        })
+      : Promise.resolve().then(function () {
+          // compact OBJ written here: world positions in metres (mm precision), normals, UVs, one group per part
+          var parts = ['# Wlat Shade - halwasraw-hd, units: metres, Y up\n'], vo = 1, n = 0;
+          var P = new THREE.Vector3(), N = new THREE.Vector3(), nm = new THREE.Matrix3();
+          function f(x, d) { return +x.toFixed(d); }
+          scene.updateMatrixWorld(true);
+          exportRoots().forEach(function (r) {
+            r.traverse(function (o) {
+              if (!o.isMesh || o.isInstancedMesh || !shown(o)) return;
+              var g = o.geometry, pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv;
+              if (!pos) return;
+              nm.getNormalMatrix(o.matrixWorld);
+              var mat = [].concat(o.material)[0], out = [];
+              out.push('g ' + ((o.name || 'part') + '_' + (n++)).replace(/\s+/g, '_') + '\nusemtl ' + ((mat && mat.name) || 'mat_' + (mat ? mat.id : 0)).replace(/\s+/g, '_') + '\n');
+              for (var i = 0; i < pos.count; i++) {
+                P.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+                out.push('v ' + f(P.x, 4) + ' ' + f(P.y, 4) + ' ' + f(P.z, 4) + '\n');
+              }
+              if (uv) for (i = 0; i < uv.count; i++) out.push('vt ' + f(uv.getX(i), 4) + ' ' + f(uv.getY(i), 4) + '\n');
+              if (nor) for (i = 0; i < nor.count; i++) { N.fromBufferAttribute(nor, i).applyMatrix3(nm).normalize(); out.push('vn ' + f(N.x, 3) + ' ' + f(N.y, 3) + ' ' + f(N.z, 3) + '\n'); }
+              var idx = g.index, tri = idx ? idx.count : pos.count;
+              for (i = 0; i < tri; i += 3) {
+                var face = 'f';
+                for (var k = 0; k < 3; k++) {
+                  var v = (idx ? idx.getX(i + k) : i + k) + vo;
+                  face += ' ' + v + (uv ? '/' + v : nor ? '/' : '') + (nor ? '/' + v : '');
+                }
+                out.push(face + '\n');
+              }
+              vo += pos.count;
+              parts.push(out.join(''));
+            });
+          });
+          return new Blob(parts, { type: 'text/plain' });
+        });
+    job.then(function (blob) { return offer(blob, name + '.' + kind); })
+      .catch(function (e) { console.error('export failed', e); toast('فایلەکە دروست نەبوو، دووبارە هەوڵ بدەرەوە.'); })
+      .then(function () { busy = false; });
+  }
+  $('exp').addEventListener('click', function () {
+    var open = $('exprow').hidden; $('exprow').hidden = !open; this.setAttribute('aria-expanded', String(open));
+  });
+  $('expglb').addEventListener('click', function () { doExport('glb'); });
+  $('expobj').addEventListener('click', function () { doExport('obj'); });
 
   function resize() {
     var w = stage.clientWidth, h = stage.clientHeight;
